@@ -1,0 +1,2637 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COMBOCABAL - Gacha Drop Rate Simulator</title>
+  
+  <!-- SEO & Description -->
+  <meta name="description" content="ระบบจำลองการสุ่มกาชาเกม Cabal Online สีเขียวมรกตเรืองแสงและทองคำเมทัลลิก พร้อมแปลระบบภาษาไทยและอังกฤษแบบสลับเปลี่ยนปุ่มกดได้ทันที">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cyber: ['Orbitron', 'sans-serif'],
+            tech: ['Rajdhani', 'sans-serif'],
+            thai: ['Prompt', 'sans-serif'],
+          },
+          colors: {
+            cabal: {
+              bg: '#02040A',         // Obsidian Black
+              panel: '#070A14',      // Deep Obsidian Gray
+              card: '#0D1121',       // High-tech Slate
+              input: '#03050B',      // Solid Dark Input
+              border: '#16223D',      // Dark Steel Border
+              green: '#00F299',      // Nevareth Emerald Neon
+              gold: '#E5A93B',       // Cabal Premium Gold
+              ssr: '#E5A93B',        // Gold SSR
+              sr: '#00F299',         // Emerald SR
+              r: '#06B6D4',          // Cyber Cyan R
+              n: '#64748B',          // Silver Gray N
+            }
+          },
+          boxShadow: {
+            'glow-green': '0 0 25px rgba(0, 242, 153, 0.3)',
+            'glow-gold': '0 0 25px rgba(229, 169, 59, 0.35)',
+            'glow-blue': '0 0 20px rgba(6, 182, 212, 0.25)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts & FontAwesome Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;900&family=Prompt:wght@300;400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body {
+      background-color: #02040A;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(0, 242, 153, 0.05) 0, transparent 45%),
+        radial-gradient(at 50% 50%, rgba(229, 169, 59, 0.03) 0, transparent 60%),
+        radial-gradient(at 100% 0%, rgba(0, 242, 153, 0.05) 0, transparent 45%),
+        linear-gradient(rgba(18, 27, 49, 0.4) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(18, 27, 49, 0.4) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 30px 30px, 30px 30px;
+      background-attachment: fixed;
+      font-family: 'Prompt', 'Rajdhani', sans-serif;
+    }
+    
+    /* Elegant CI glows */
+    .glow-green { text-shadow: 0 0 10px rgba(0, 242, 153, 0.6); }
+    .glow-gold { text-shadow: 0 0 12px rgba(229, 169, 59, 0.65); }
+    .glow-blue { text-shadow: 0 0 10px rgba(6, 182, 212, 0.55); }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #03050B;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #16223D;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00F299;
+    }
+
+    /* Cyber Slanted Buttons */
+    .btn-cabal-green {
+      background: linear-gradient(135deg, #022c1b 0%, #034b32 100%);
+      border: 1.5px solid #00F299;
+      box-shadow: 0 0 10px rgba(0, 242, 153, 0.2);
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .btn-cabal-green:hover {
+      background: linear-gradient(135deg, #034b32 0%, #00F299 100%);
+      box-shadow: 0 0 20px rgba(0, 242, 153, 0.5);
+      color: #02040A;
+      transform: translateY(-2px);
+    }
+    .btn-cabal-green:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    .btn-cabal-gold {
+      background: linear-gradient(135deg, #6b430b 0%, #8c5812 100%);
+      border: 1.5px solid #E5A93B;
+      box-shadow: 0 0 10px rgba(229, 169, 59, 0.2);
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .btn-cabal-gold:hover {
+      background: linear-gradient(135deg, #8c5812 0%, #E5A93B 100%);
+      box-shadow: 0 0 20px rgba(229, 169, 59, 0.55);
+      color: #02040A;
+      transform: translateY(-2px);
+    }
+
+    /* Slanted Cyber Cards - Character deck shape in Image 2 */
+    .cyber-deck-card {
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%);
+      border: 1.5px solid #16223D;
+      transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    
+    .card-container { perspective: 1000px; }
+    .card-inner {
+      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+    .card-container.flipped .card-inner { transform: rotateY(180deg); }
+    .card-container.flipped:hover .card-inner {
+      transform: rotateY(180deg) translateY(-8px);
+    }
+    .card-front, .card-back {
+      backface-visibility: hidden;
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+    }
+    .card-front { transform: rotateY(180deg); }
+
+    /* Constant floating item movement */
+    @keyframes constant-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .constant-float-item {
+      animation: constant-float 2.5s infinite ease-in-out;
+    }
+
+    /* Screen shake */
+    @keyframes shake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-2px, -3px) rotate(-0.5deg); }
+      30% { transform: translate(-3px, 0px) rotate(0.5deg); }
+      45% { transform: translate(0px, 2px) rotate(0deg); }
+      60% { transform: translate(2px, -2px) rotate(0.5deg); }
+      75% { transform: translate(-2px, 2px) rotate(-0.5deg); }
+    }
+    .shake-active { animation: shake 0.4s ease-in-out; }
+  </style>
+</head>
+<body class="text-slate-200 min-h-screen pb-16 overflow-x-hidden">
+
+  <!-- TOP DECORATIVE STATUS BAR -->
+  <div class="w-full bg-[#02040A]/95 border-b border-cabal-border/80 backdrop-blur-md sticky top-0 z-50 px-6 py-4">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+      
+      <!-- Logo Block -->
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 bg-gradient-to-br from-[#022c1b] to-[#00F299] rounded-xl flex items-center justify-center border border-[#00F299]/50 shadow-glow-green">
+          <i class="fa-solid fa-dragon text-lg text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-baseline gap-1">
+            <h1 class="font-cyber font-black tracking-widest text-lg text-[#00F299] glow-green uppercase" data-i18n="title">CABAL</h1>
+            <span class="text-[9px] font-cyber text-slate-500 font-bold uppercase tracking-wider">ULTIMATE COMBO</span>
+          </div>
+          <p class="font-tech text-[10px] tracking-widest text-slate-400" data-i18n="subtitle">GACHA SYSTEM & PROBABILITY HUB</p>
+        </div>
+      </div>
+      
+      <!-- Audio & i18n Controls -->
+      <div class="flex items-center gap-4 text-xs font-tech">
+        
+        <!-- Animated 100% Offline Audio toggle button -->
+        <button onclick="toggleAudio()" id="audio-toggle-btn" class="flex items-center gap-2 bg-[#0C1021] border border-cabal-border hover:border-[#00F299] px-3 py-1.5 rounded-lg text-[#00F299] shadow-glow-green transition">
+          <i id="audio-icon" class="fa-solid fa-volume-high text-xs"></i>
+          <span id="audio-status-text" class="text-slate-300" data-i18n="audioOn">AUDIO ON</span>
+        </button>
+
+        <div class="h-5 w-px bg-cabal-border"></div>
+
+        <!-- Dynamic Language selectors next to volume button (NEW REQUIREMENT) -->
+        <div class="flex items-center gap-1 bg-[#0C1021] border border-cabal-border p-1 rounded-lg">
+          <button onclick="changeLanguage('th')" id="lang-btn-th" class="px-2.5 py-1 text-[10px] font-cyber font-bold rounded text-[#00F299] bg-[#034b32]/50 border border-[#00F299]/30 transition">TH</button>
+          <button onclick="changeLanguage('en')" id="lang-btn-en" class="px-2.5 py-1 text-[10px] font-cyber font-bold rounded text-slate-500 hover:text-slate-300 transition">EN</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-6 mt-8">
+
+    <!-- GLOBAL WARNING STATUS -->
+    <div id="global-error-banner" class="hidden mb-8 bg-red-950/45 border border-red-500/40 rounded-2xl p-5 flex items-start gap-4 shadow-glow-red animate-pulse">
+      <div class="h-10 w-10 bg-cabal-accent rounded-lg flex items-center justify-center flex-shrink-0 border border-red-400/30">
+        <i class="fa-solid fa-circle-exclamation text-lg text-white"></i>
+      </div>
+      <div>
+        <h3 class="font-cyber font-bold text-red-400 text-sm tracking-wide">SYSTEM DETECTOR: CONFIGURATION DISCREPANCY</h3>
+        <p id="global-error-msg" class="text-xs text-slate-300 mt-1 leading-relaxed"></p>
+      </div>
+    </div>
+
+    <!-- MAIN INTERACTIVE GRID -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- LEFT SIDEBAR: CONFIGS (5 COLS) -->
+      <div class="lg:col-span-5 flex flex-col gap-8">
+
+        <!-- 01. GACHA DROP RATES -->
+        <div class="bg-cabal-panel border border-cabal-border rounded-2xl p-6 shadow-xl relative">
+          <div class="absolute -right-16 -top-16 w-36 h-36 bg-cabal-green/5 rounded-full blur-3xl"></div>
+          
+          <div class="flex justify-between items-center mb-5">
+            <h2 class="font-cyber font-bold text-[#00F299] text-sm tracking-widest flex items-center gap-2" data-i18n="rateTitle">
+              <i class="fa-solid fa-sliders text-xs"></i> 01 | CONFIG DROP RATES
+            </h2>
+            <span class="text-[10px] bg-slate-900 border border-cabal-border px-2.5 py-1 rounded text-slate-400 uppercase font-cyber" data-i18n="ratesLabel">RATES SETTINGS</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <!-- SSR -->
+            <div class="bg-cabal-card border border-cabal-border/50 rounded-xl p-3.5">
+              <label class="block text-[11px] font-cyber text-cabal-ssr mb-1.5 uppercase font-bold"><i class="fa-solid fa-star text-[9px] mr-1"></i> SSR Rate (%)</label>
+              <input type="number" id="rate-ssr" step="0.01" min="0" max="100" value="1.00" oninput="validateAndRecalculateRates()" class="w-full bg-cabal-input border border-cabal-border rounded-lg px-2.5 py-1.5 font-cyber text-cabal-ssr text-sm text-center focus:outline-none focus:border-cabal-ssr transition">
+            </div>
+            <!-- SR -->
+            <div class="bg-cabal-card border border-cabal-border/50 rounded-xl p-3.5">
+              <label class="block text-[11px] font-cyber text-[#00F299] mb-1.5 uppercase font-bold"><i class="fa-solid fa-certificate text-[9px] mr-1"></i> SR Rate (%)</label>
+              <input type="number" id="rate-sr" step="0.01" min="0" max="100" value="9.00" oninput="validateAndRecalculateRates()" class="w-full bg-cabal-input border border-cabal-border rounded-lg px-2.5 py-1.5 font-cyber text-[#00F299] text-sm text-center focus:outline-none focus:border-[#00F299] transition">
+            </div>
+            <!-- R -->
+            <div class="bg-cabal-card border border-cabal-border/50 rounded-xl p-3.5">
+              <label class="block text-[11px] font-cyber text-cabal-r mb-1.5 uppercase font-bold"><i class="fa-solid fa-shield text-[9px] mr-1"></i> Rare Rate (%)</label>
+              <input type="number" id="rate-r" step="0.01" min="0" max="100" value="30.00" oninput="validateAndRecalculateRates()" class="w-full bg-cabal-input border border-cabal-border rounded-lg px-2.5 py-1.5 font-cyber text-cabal-r text-sm text-center focus:outline-none focus:border-cabal-r transition">
+            </div>
+            <!-- N -->
+            <div class="bg-cabal-card border border-cabal-border/50 rounded-xl p-3.5">
+              <label class="block text-[11px] font-cyber text-cabal-n mb-1.5 uppercase font-bold"><i class="fa-solid fa-cube text-[9px] mr-1"></i> Common Rate (%)</label>
+              <input type="number" id="rate-n" step="0.01" min="0" max="100" value="60.00" oninput="validateAndRecalculateRates()" class="w-full bg-cabal-input border border-cabal-border rounded-lg px-2.5 py-1.5 font-cyber text-cabal-n text-sm text-center focus:outline-none focus:border-cabal-n transition">
+            </div>
+          </div>
+
+          <!-- Total drop status -->
+          <div class="mt-5 bg-cabal-input border border-cabal-border rounded-xl px-4 py-3.5 flex items-center justify-between">
+            <span class="text-xs text-slate-400 font-cyber tracking-wider" data-i18n="rateSum">เรตรวมทั้งหมด (TOTAL SUM):</span>
+            <div class="flex items-center gap-2">
+              <span id="rate-sum-badge" class="font-cyber font-bold text-sm text-emerald-400">100.00%</span>
+              <i id="rate-sum-status-icon" class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- 02. ITEM POOL REGISTRY -->
+        <div class="bg-cabal-panel border border-cabal-border rounded-2xl p-6 shadow-xl flex-1 flex flex-col min-h-[400px] relative">
+          <div class="absolute -right-16 -bottom-16 w-36 h-36 bg-cabal-gold/5 rounded-full blur-3xl"></div>
+          
+          <div class="flex justify-between items-center mb-5">
+            <h2 class="font-cyber font-bold text-[#E5A93B] text-sm tracking-widest flex items-center gap-2" data-i18n="poolTitle">
+              <i class="fa-solid fa-boxes-stacked text-xs"></i> 02 | ITEM POOL REGISTRY
+            </h2>
+            <button onclick="loadPreset('weapon')" class="text-[10px] font-cyber bg-[#0F1322] hover:bg-slate-900 border border-cabal-border hover:border-[#00F299] text-[#00F299] px-3 py-1.5 rounded-lg transition font-bold uppercase" data-i18n="presetBtn">
+              <i class="fa-solid fa-rotate-left"></i> RESET DEFAULT
+            </button>
+          </div>
+
+          <!-- Add Item Form -->
+          <form onsubmit="handleAddItem(event)" class="bg-cabal-card border border-cabal-border/50 rounded-xl p-4 mb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+              <div class="sm:col-span-6">
+                <label class="block text-[10px] font-cyber text-slate-400 mb-1" data-i18n="addNameLbl">ชื่อไอเทม/ตัวละคร</label>
+                <input type="text" id="add-item-name" required placeholder="ป้อนชื่อไอเทม..." data-i18n-placeholder="addPlaceholder" class="w-full bg-cabal-input border border-cabal-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#00F299] transition">
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-[10px] font-cyber text-slate-400 mb-1" data-i18n="addRarityLbl">เกรด (Rarity)</label>
+                <select id="add-item-rarity" class="w-full bg-cabal-input border border-cabal-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-[#00F299] transition">
+                  <option value="ssr" class="text-amber-500 font-bold">SSR (Legendary)</option>
+                  <option value="sr" class="text-emerald-400 font-bold">SR (Epic)</option>
+                  <option value="r" class="text-cyan-400 font-bold">R (Rare)</option>
+                  <option value="n" class="text-slate-400 font-bold">N (Common)</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2 flex items-end">
+                <button type="submit" class="w-full btn-cabal-green text-white font-cyber font-bold py-2 rounded-lg transition flex items-center justify-center">
+                  <i class="fa-solid fa-plus text-xs"></i>
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Table Registry -->
+          <div class="flex-1 min-h-[180px] max-h-[300px] overflow-y-auto bg-cabal-input rounded-xl border border-cabal-border/80 p-2">
+            <table class="w-full text-xs text-left text-slate-300">
+              <thead class="text-[9px] font-cyber uppercase tracking-wider text-slate-400 border-b border-cabal-border bg-cabal-panel">
+                <tr>
+                  <th class="py-2.5 px-3" data-i18n="registryLbl">ชื่อไอเทมในคลัง</th>
+                  <th class="py-2.5 px-3" data-i18n="rarityLbl">ระดับความหายาก</th>
+                  <th class="py-2.5 px-3 text-center" data-i18n="actionsLbl">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="item-table-body">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pool Counts Summary Footer -->
+          <div class="mt-4 flex flex-col gap-2 justify-between items-center text-xs font-tech bg-cabal-card border border-cabal-border/60 rounded-xl p-3.5">
+            <span class="text-slate-400 uppercase"><span data-i18n="totalPool">รวมไอเทมในคลัง:</span> <strong id="total-item-count" class="text-[#00F299] font-cyber ml-1">0</strong></span>
+            <div class="flex gap-3">
+              <span class="text-[#E5A93B] font-cyber">SSR: <strong id="count-ssr" class="text-white">0</strong></span>
+              <span class="text-[#00F299] font-cyber">SR: <strong id="count-sr" class="text-white">0</strong></span>
+              <span class="text-cyan-400 font-cyber">R: <strong id="count-r" class="text-white">0</strong></span>
+              <span class="text-slate-400 font-cyber">N: <strong id="count-n" class="text-white">0</strong></span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: SIMULATORS (7 COLS) -->
+      <div class="lg:col-span-7 flex flex-col gap-8">
+
+        <!-- 03. MAIN SIMULATOR ARENA -->
+        <div class="bg-cabal-panel border border-cabal-border rounded-2xl p-6 shadow-xl">
+          <div class="flex border-b border-cabal-border mb-6">
+            <button onclick="switchTab('single')" id="tab-btn-single" class="flex-1 pb-3 text-sm font-cyber font-bold tracking-widest border-b-2 border-[#00F299] text-[#00F299] transition" data-i18n="simTab">
+              <i class="fa-solid fa-cube text-xs mr-2 animate-pulse"></i> SIMULATE CORE DRAW
+            </button>
+            <button onclick="switchTab('mc')" id="tab-btn-mc" class="flex-1 pb-3 text-sm font-cyber font-bold tracking-widest border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition" data-i18n="mcTab">
+              <i class="fa-solid fa-bolt text-xs mr-2"></i> MONTE CARLO ANLYZER
+            </button>
+          </div>
+
+          <!-- TAB CONTENT A: SINGLE / BATCH SIMULATOR -->
+          <div id="tab-content-single" class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <!-- Roll count input -->
+              <div class="bg-cabal-card border border-cabal-border/50 rounded-xl p-3.5">
+                <label class="block text-[11px] font-cyber text-slate-400 mb-1.5 uppercase" data-i18n="rollCount">จำนวนครั้งที่สุ่ม</label>
+                <div class="relative">
+                  <input type="number" id="roll-count" min="1" max="1000" value="10" class="w-full bg-cabal-input border border-cabal-border rounded-lg pl-3 pr-14 py-1.5 font-cyber text-sm focus:outline-none focus:border-[#00F299] text-white">
+                  <span class="absolute right-2.5 top-2 text-[9px] font-cyber text-slate-500 uppercase" data-i18n="rollsUnit">Rolls</span>
+                </div>
+              </div>
+              <!-- Cost per pull input -->
+              <div class="bg-cabal-card border border-cabal-border/50 rounded-xl p-3.5">
+                <label class="block text-[11px] font-cyber text-slate-400 mb-1.5 uppercase" data-i18n="rollPrice">ราคาต่อครั้ง (GEM)</label>
+                <div class="relative">
+                  <input type="number" id="roll-price" min="0" value="30" class="w-full bg-cabal-input border border-cabal-border rounded-lg pl-3 pr-14 py-1.5 font-cyber text-sm focus:outline-none focus:border-[#00F299] text-white">
+                  <span class="absolute right-2.5 top-2 text-[9px] font-cyber text-slate-500 uppercase" data-i18n="gemUnit">Gem</span>
+                </div>
+              </div>
+              <!-- Pity Guaranteed Setup -->
+              <div class="bg-cabal-card border border-cabal-border/50 rounded-xl p-3.5 flex flex-col justify-between">
+                <div class="flex justify-between items-center">
+                  <label class="text-[11px] font-cyber text-[#E5A93B] flex items-center gap-1.5 uppercase" data-i18n="pityRules">
+                    <i class="fa-solid fa-crown text-[9px]"></i> Pity Rules
+                  </label>
+                  <input type="checkbox" id="pity-enabled" onchange="togglePityUI()" class="accent-amber-500 h-4.5 w-4.5 rounded border-slate-700 bg-cabal-input">
+                </div>
+                <div class="flex items-center gap-2 mt-2 text-xs">
+                  <span class="text-slate-400" data-i18n="pityLimitText">การันตีที่:</span>
+                  <input type="number" id="pity-limit" min="1" value="80" disabled class="w-14 bg-cabal-input border border-cabal-border rounded text-center text-xs py-0.5 text-amber-400 focus:outline-none">
+                  <span class="text-slate-400" data-i18n="pityTimes">ครั้ง</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Active Pity Status HUD -->
+            <div id="pity-counter-hud" class="hidden bg-amber-950/20 border border-[#E5A93B]/25 rounded-xl px-4 py-3 flex items-center justify-between text-xs text-amber-400">
+              <div class="flex items-center gap-2">
+                <span class="h-2 w-2 rounded-full bg-amber-500 animate-ping"></span>
+                <span data-i18n="pityActive">เปิดระบบการันตี Pity: อัตราออก SSR สูงขึ้นเมื่อรอบสุ่มใกล้ครบรอบจำกัด</span>
+              </div>
+              <div class="font-cyber font-bold"><span data-i18n="pityAccumulated">สะสมแล้ว:</span> <span id="current-pity-counter" class="text-white">0</span> / <span id="max-pity-counter" class="text-slate-400">80</span></div>
+            </div>
+
+            <!-- Slanted green Cabal Button -->
+            <button onclick="runSimulation()" class="w-full btn-cabal-green text-white font-cyber font-black tracking-widest py-4 px-6 rounded-xl text-xs uppercase flex items-center justify-center gap-3">
+              <i class="fa-solid fa-wand-magic-sparkles text-sm animate-pulse"></i> <span data-i18n="executeBtn">EXECUTE CORE TRANSMUTATION</span>
+            </button>
+          </div>
+
+          <!-- TAB CONTENT B: MONTE CARLO ANLYZER -->
+          <div id="tab-content-mc" class="hidden space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Budget -->
+              <div class="bg-cabal-card border border-cabal-border/50 rounded-xl p-3.5">
+                <label class="block text-[11px] font-cyber text-slate-400 mb-1.5 uppercase" data-i18n="budgetLabel">งบประมาณเติมเงินสะสม (BUDGET)</label>
+                <div class="relative">
+                  <input type="number" id="mc-budget" min="1" value="3000" class="w-full bg-cabal-input border border-cabal-border rounded-lg pl-3 pr-14 py-1.5 font-cyber text-sm focus:outline-none focus:border-[#00F299] text-white">
+                  <span class="absolute right-2.5 top-2 text-[9px] font-cyber text-slate-500 uppercase" data-i18n="thbUnit">THB</span>
+                </div>
+              </div>
+              <!-- Price per pull -->
+              <div class="bg-cabal-card border border-cabal-border/50 rounded-xl p-3.5">
+                <label class="block text-[11px] font-cyber text-slate-400 mb-1.5 uppercase" data-i18n="priceLabel">ราคาต่อการสุ่ม 1 ครั้ง (COST)</label>
+                <div class="relative">
+                  <input type="number" id="mc-price" min="1" value="30" class="w-full bg-cabal-input border border-cabal-border rounded-lg pl-3 pr-14 py-1.5 font-cyber text-sm focus:outline-none focus:border-[#00F299] text-white">
+                  <span class="absolute right-2.5 top-2 text-[9px] font-cyber text-slate-500 uppercase" data-i18n="thbUnit">THB</span>
+                </div>
+              </div>
+              <!-- Simulation count loops -->
+              <div class="bg-cabal-card border border-cabal-border/50 rounded-xl p-3.5">
+                <label class="block text-[11px] font-cyber text-slate-400 mb-1.5 uppercase" data-i18n="mcSimRuns">จำนวนจำลองซ้ำรอบรบ (MONTE CARLO RUNS)</label>
+                <div class="relative">
+                  <input type="number" id="mc-simulations" min="10" max="20000" value="1000" class="w-full bg-cabal-input border border-cabal-border rounded-lg pl-3 pr-18 py-1.5 font-cyber text-sm focus:outline-none focus:border-[#00F299] text-white">
+                  <span class="absolute right-2.5 top-2 text-[9px] font-cyber text-slate-500 uppercase" data-i18n="runsUnit">Runs</span>
+                </div>
+              </div>
+              <!-- Free roll multiplier -->
+              <div class="bg-cabal-card border border-cabal-border/50 rounded-xl p-3.5 flex flex-col justify-between">
+                <div class="flex justify-between items-center">
+                  <label class="text-[11px] font-cyber text-cyan-400 flex items-center gap-1.5 uppercase" data-i18n="freeRollLabel">
+                    <i class="fa-solid fa-gift text-[9px]"></i> Free Roll Multiplier
+                  </label>
+                  <input type="checkbox" id="free-roll-enabled" onchange="toggleFreeRollUI()" class="accent-cyan-400 h-4.5 w-4.5 rounded border-slate-700 bg-cabal-input">
+                </div>
+                <div class="flex items-center gap-2 mt-2 text-xs text-slate-300">
+                  <span data-i18n="buyText">สุ่ม Paid ครบ</span>
+                  <input type="number" id="free-roll-paid" min="1" value="10" disabled class="w-10 bg-cabal-input border border-cabal-border rounded text-center text-xs py-0.5 text-cyan-400 focus:outline-none">
+                  <span data-i18n="freeText">ฟรี</span>
+                  <input type="number" id="free-roll-free" min="1" value="1" disabled class="w-10 bg-cabal-input border border-cabal-border rounded text-center text-xs py-0.5 text-cyan-400 focus:outline-none">
+                  <span data-i18n="timesText">ครั้ง</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Gold Top-up styled button -->
+            <button onclick="runMonteCarlo()" class="w-full btn-cabal-gold text-white font-cyber font-black tracking-widest py-4 px-6 rounded-xl text-xs uppercase flex items-center justify-center gap-3">
+              <i class="fa-solid fa-microchip text-sm animate-pulse"></i> <span data-i18n="simulateBtn">SIMULATE TACTICAL PROBABILITY</span>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- 04. STATISTICAL REPORT HUD -->
+        <div id="results-display-card" class="hidden bg-cabal-panel border border-cabal-border rounded-2xl p-6 shadow-xl relative overflow-hidden flex flex-col">
+          
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-5 border-b border-cabal-border pb-4">
+            <div>
+              <h2 class="font-cyber font-bold text-[#00F299] text-sm tracking-widest flex items-center gap-2" data-i18n="reportCenter">
+                <i class="fa-solid fa-chart-bar text-xs"></i> STATISTICAL REPORT CENTER
+              </h2>
+              <p class="text-[10px] text-slate-400 font-tech uppercase mt-0.5" data-i18n="subtitle">กระดานตรวจสอบผลการสุ่มและวิเคราะห์ความเที่ยงตรงสถิติ</p>
+            </div>
+            <!-- Slanted green csv download button -->
+            <button id="export-latest-csv-btn" onclick="exportLatestPullsCSV()" class="btn-cabal-green text-white text-[11px] font-cyber px-4 py-2 flex items-center gap-2 transition duration-300">
+              <i class="fa-solid fa-file-csv text-white"></i> <span data-i18n="exportCsv">EXPORT CSV REPORT</span>
+            </button>
+          </div>
+
+          <!-- A. Standard Stats Dashboard -->
+          <div id="standard-results-dashboard" class="space-y-6">
+            <!-- Summary Stats Card Row -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div class="bg-cabal-card border border-cabal-border/50 rounded-xl p-4 text-center">
+                <span class="text-[10px] font-cyber text-slate-400 block mb-1" data-i18n="rollsTotal">สุ่มสะสมทั้งหมด</span>
+                <span id="res-total-rolls" class="font-cyber text-xl font-bold text-white">0</span>
+              </div>
+              <div class="bg-cabal-card border border-cabal-border/50 rounded-xl p-4 text-center">
+                <span class="text-[10px] font-cyber text-slate-400 block mb-1" data-i18n="costTotal">ยอดรวมค่าใช้จ่าย</span>
+                <span id="res-total-cost" class="font-cyber text-xl font-bold text-[#E5A93B] glow-gold">0 <span class="text-[10px] text-slate-500 font-tech uppercase">Gem</span></span>
+              </div>
+              <div class="bg-cabal-card border border-cabal-border/50 rounded-xl p-4 text-center">
+                <span class="text-[10px] font-cyber text-slate-400 block mb-1" data-i18n="ssrPulled">ได้รับไอเทมตำนาน</span>
+                <span id="res-ssr-pulled" class="font-cyber text-xl font-bold text-[#E5A93B] glow-gold">0</span>
+              </div>
+              <div class="bg-cabal-card border border-cabal-border/50 rounded-xl p-4 text-center">
+                <span class="text-[10px] font-cyber text-slate-400 block mb-1" data-i18n="mostCommonRarity">เกรดที่ออกมากที่สุด</span>
+                <span id="res-most-common" class="font-cyber text-xl font-bold text-[#00F299] glow-green uppercase">-</span>
+              </div>
+            </div>
+
+            <!-- Target VS Actual Percentage Chart -->
+            <div class="bg-cabal-card/40 border border-cabal-border rounded-2xl p-5">
+              <h3 class="text-xs font-cyber text-[#00F299] mb-4 tracking-widest uppercase" data-i18n="chartTitle">เปรียบเทียบอัตราสุ่มเป้าหมายกับอัตราสุ่มที่ได้จริง</h3>
+              <div class="space-y-4">
+                <!-- SSR -->
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5">
+                    <span class="text-[#E5A93B] font-cyber font-bold"><i class="fa-solid fa-star text-[9px] mr-1"></i> SSR (Legendary)</span>
+                    <span class="text-slate-400"><span data-i18n="targetLbl">เป้าหมาย:</span> <strong class="text-slate-200" id="trg-ssr">1%</strong> | <span data-i18n="actualLbl">สุ่มจริง:</span> <strong class="text-[#E5A93B]" id="act-ssr">0%</strong> (<span id="cnt-ssr" class="font-cyber text-white">0</span> ใบ)</span>
+                  </div>
+                  <div class="w-full bg-cabal-input rounded-full h-2.5 overflow-hidden border border-cabal-border">
+                    <div id="bar-ssr" class="bg-gradient-to-r from-amber-600 to-[#E5A93B] h-full rounded-full transition-all duration-500 shadow-glow-gold" style="width: 0%"></div>
+                  </div>
+                </div>
+                <!-- SR -->
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5">
+                    <span class="text-[#00F299] font-cyber font-bold"><i class="fa-solid fa-certificate text-[9px] mr-1"></i> SR (Epic)</span>
+                    <span class="text-slate-400"><span data-i18n="targetLbl">เป้าหมาย:</span> <strong class="text-slate-200" id="trg-sr">9%</strong> | <span data-i18n="actualLbl">สุ่มจริง:</span> <strong class="text-[#00F299]" id="act-sr">0%</strong> (<span id="cnt-sr" class="font-cyber text-white">0</span> ใบ)</span>
+                  </div>
+                  <div class="w-full bg-cabal-input rounded-full h-2.5 overflow-hidden border border-cabal-border">
+                    <div id="bar-sr" class="bg-gradient-to-r from-emerald-800 to-[#00F299] h-full rounded-full transition-all duration-500 shadow-glow-green" style="width: 0%"></div>
+                  </div>
+                </div>
+                <!-- R -->
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5">
+                    <span class="text-cabal-r font-cyber font-bold"><i class="fa-solid fa-shield text-[9px] mr-1"></i> Rare (Rare)</span>
+                    <span class="text-slate-400"><span data-i18n="targetLbl">เป้าหมาย:</span> <strong class="text-slate-200" id="trg-r">30%</strong> | <span data-i18n="actualLbl">สุ่มจริง:</span> <strong class="text-cabal-r" id="act-r">0%</strong> (<span id="cnt-r" class="font-cyber text-white">0</span> ใบ)</span>
+                  </div>
+                  <div class="w-full bg-cabal-input rounded-full h-2.5 overflow-hidden border border-cabal-border">
+                    <div id="bar-r" class="bg-gradient-to-r from-cyan-600 to-cabal-r h-full rounded-full transition-all duration-500 shadow-glow-blue" style="width: 0%"></div>
+                  </div>
+                </div>
+                <!-- N -->
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5">
+                    <span class="text-slate-400 font-cyber font-bold"><i class="fa-solid fa-cube text-[9px] mr-1"></i> Common (Common)</span>
+                    <span class="text-slate-400"><span data-i18n="targetLbl">เป้าหมาย:</span> <strong class="text-slate-200" id="trg-n">60%</strong> | <span data-i18n="actualLbl">สุ่มจริง:</span> <strong class="text-cabal-n" id="act-n">0%</strong> (<span id="cnt-n" class="font-cyber text-white">0</span> ใบ)</span>
+                  </div>
+                  <div class="w-full bg-cabal-input rounded-full h-2.5 overflow-hidden border border-cabal-border">
+                    <div id="bar-n" class="bg-gradient-to-r from-slate-700 to-cabal-n h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- List of items rolled -->
+            <div>
+              <h3 class="text-xs font-cyber text-slate-400 mb-3 uppercase tracking-widest" data-i18n="pulledItemsTitle">รายการบันทึกสารประกอบไอเทมที่ได้รับล่าสุด</h3>
+              <div class="bg-cabal-input rounded-xl border border-cabal-border p-3.5 max-h-[250px] overflow-y-auto">
+                <div id="item-pulled-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <!-- Rendered dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- B. Monte Carlo Advanced Stats Dashboard -->
+          <div id="mc-results-dashboard" class="hidden space-y-5">
+            <!-- Row of stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+              <div class="bg-cabal-card border border-cabal-border/50 rounded-xl p-3.5 text-center">
+                <span class="text-[9px] font-cyber text-slate-400 block mb-1" data-i18n="mcPaidRolls">PAID ROLLS</span>
+                <span id="mc-res-paid" class="font-cyber text-base font-bold text-white">0</span>
+              </div>
+              <div class="bg-cabal-card border border-cabal-border/50 rounded-xl p-3.5 text-center">
+                <span class="text-[9px] font-cyber text-slate-400 block mb-1" data-i18n="mcFreeRolls">FREE ROLLS</span>
+                <span id="mc-res-free" class="font-cyber text-base font-bold text-[#00F299]">0</span>
+              </div>
+              <div class="bg-cabal-card border border-cabal-border/50 rounded-xl p-3.5 text-center">
+                <span class="text-[9px] font-cyber text-slate-400 block mb-1" data-i18n="mcTotalRolls">TOTAL ROLLS</span>
+                <span id="mc-res-total" class="font-cyber text-base font-bold text-white">0</span>
+              </div>
+              <div class="bg-cabal-card border border-cabal-border/50 rounded-xl p-3.5 text-center">
+                <span class="text-[9px] font-cyber text-slate-400 block mb-1" data-i18n="mcSimRunsLabel">SIMULATED RUNS</span>
+                <span id="mc-res-sims" class="font-cyber text-base font-bold text-[#E5A93B]">0</span>
+              </div>
+            </div>
+
+            <!-- Probability percentages cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- SSR SUCCESS -->
+              <div class="bg-cabal-card/80 border border-cabal-border rounded-xl p-4.5 relative overflow-hidden">
+                <div class="absolute -right-8 -top-8 w-20 h-20 bg-amber-500/5 rounded-full blur-2xl"></div>
+                <h4 class="text-xs font-cyber text-[#E5A93B] mb-1 flex items-center gap-1.5 uppercase font-bold" data-i18n="ssrChanceTitle">
+                  <i class="fa-solid fa-trophy text-[10px]"></i> CHANCE TO GET AT LEAST 1 SSR
+                </h4>
+                <p class="text-[10px] text-slate-400 leading-snug" data-i18n="ssrChanceDesc">โอกาสความน่าจะเป็นที่จะได้ไอเทมระดับ SSR ในงบประมาณ</p>
+                <div class="flex items-baseline gap-2 mt-3.5">
+                  <span id="mc-chance-ssr" class="font-cyber text-3xl font-black text-[#E5A93B] glow-gold">0.00%</span>
+                  <span class="text-[9px] text-slate-500 uppercase font-cyber font-bold" data-i18n="mcSimRunsLabel">of runs</span>
+                </div>
+              </div>
+
+              <!-- UNLUCKY SALT -->
+              <div class="bg-cabal-card/80 border border-cabal-border rounded-xl p-4.5 relative overflow-hidden">
+                <div class="absolute -right-8 -top-8 w-20 h-20 bg-rose-500/5 rounded-full blur-2xl"></div>
+                <h4 class="text-xs font-cyber text-rose-500 mb-1 flex items-center gap-1.5 uppercase font-bold" data-i18n="saltChanceTitle">
+                  <i class="fa-solid fa-skull-crossbones text-[10px]"></i> SALT PROBABILITY (0 SSR)
+                </h4>
+                <p class="text-[10px] text-slate-400 leading-snug" data-i18n="saltChanceDesc">โอกาสล้มเหลวโดยไม่ได้รับไอเทม SSR เลยแม้แต่ชิ้นเดียว</p>
+                <div class="flex items-baseline gap-2 mt-3.5">
+                  <span id="mc-chance-salt" class="font-cyber text-3xl font-black text-rose-500 animate-pulse">0.00%</span>
+                  <span class="text-[9px] text-slate-500 uppercase font-cyber font-bold">unlucky salt</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Detailed stats table -->
+            <div class="bg-cabal-card border border-cabal-border rounded-xl p-4.5">
+              <h4 class="text-xs font-cyber text-slate-400 mb-3.5 uppercase tracking-widest" data-i18n="advancedStatsTitle">ข้อมูลจำแนกสถิติขั้นก้าวหน้า</h4>
+              <div class="grid grid-cols-3 gap-2.5 text-center text-xs">
+                <div class="bg-cabal-input border border-cabal-border/80 p-3 rounded-lg">
+                  <span class="block text-[10px] text-slate-400 font-cyber mb-1 uppercase" data-i18n="avgDrop">ค่าเฉลี่ยดร็อป (AVG)</span>
+                  <strong id="mc-stat-avg" class="text-[#E5A93B] font-cyber font-bold text-sm">0.00</strong>
+                </div>
+                <div class="bg-cabal-input border border-cabal-border/80 p-3 rounded-lg">
+                  <span class="block text-[10px] text-slate-400 font-cyber mb-1 uppercase" data-i18n="bestRun">โชคดีสุด (BEST RUN)</span>
+                  <strong id="mc-stat-best" class="text-emerald-400 font-cyber font-bold text-sm">0 SSR</strong>
+                </div>
+                <div class="bg-cabal-input border border-cabal-border/80 p-3 rounded-lg">
+                  <span class="block text-[10px] text-slate-400 font-cyber mb-1 uppercase" data-i18n="worstRun">แห้วสุด (WORST RUN)</span>
+                  <strong id="mc-stat-worst" class="text-rose-500 font-cyber font-bold text-sm">0 SSR</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Forecast Insight Box -->
+            <div class="bg-cabal-input border border-cabal-border/80 rounded-xl p-5 relative overflow-hidden">
+              <div class="absolute inset-x-0 top-0 h-0.5 bg-cabal-green/20 scanner-line"></div>
+              <h4 class="text-xs font-cyber text-[#00F299] mb-2 flex items-center gap-1.5 uppercase tracking-widest font-bold" data-i18n="aiInsightTitle">
+                <i class="fa-solid fa-brain animate-pulse"></i> AI Tactical Forecast HUD
+              </h4>
+              <p id="mc-insight-text" class="text-xs text-slate-300 leading-relaxed font-sans" data-i18n="mcInsightPlaceholder">
+                กรุณากดรันระบบ Monte Carlo เพื่อวิเคราะห์ความคุ้มค่าและแนวทางจัดสรรงบศึก...
+              </p>
+            </div>
+
+            <!-- Slanted gold csv download button -->
+            <button id="export-mc-csv-btn" onclick="exportPlayerPOVSummaryCSV()" class="w-full btn-cabal-gold text-white text-xs font-cyber py-3 rounded-xl flex items-center justify-center gap-2 transition duration-300">
+              <i class="fa-solid fa-file-csv text-white"></i> <span data-i18n="exportMcCsv">DOWNLOAD MONTE CARLO CSV REPORT</span>
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- 05. SIMULATION LOGS HISTORY CARD -->
+    <div class="mt-8 bg-cabal-panel border border-cabal-border rounded-2xl p-6 shadow-xl">
+      <div class="flex justify-between items-center mb-4 border-b border-cabal-border pb-3.5">
+        <div>
+          <h2 class="font-cyber font-bold text-[#00F299] text-sm tracking-widest flex items-center gap-2" data-i18n="historyTitle">
+            <i class="fa-solid fa-history text-xs"></i> 03 | SIMULATION LOGS HISTORY
+          </h2>
+          <p class="text-[10px] text-slate-400 font-tech mt-0.5 uppercase" data-i18n="historyDesc">บันทึกประวัติรวบรวมข้อมูลสุ่มจำลองระบบ 10 รายการล่าสุด</p>
+        </div>
+        <button onclick="clearHistory()" class="text-xs font-cyber bg-rose-950/20 border border-rose-950/40 hover:bg-rose-900 text-rose-400 px-4 py-2 rounded-xl flex items-center gap-1.5 transition duration-300" data-i18n="clearHistoryBtn">
+          <i class="fa-solid fa-trash-can"></i> CLEAR HISTORICAL LOGS
+        </button>
+      </div>
+
+      <div class="overflow-x-auto bg-cabal-input rounded-xl border border-cabal-border">
+        <table class="w-full text-xs text-left">
+          <thead class="text-[9px] font-cyber uppercase tracking-wider text-slate-400 border-b border-cabal-border bg-cabal-panel">
+            <tr>
+              <th class="py-3 px-4" data-i18n="histSession">Session No.</th>
+              <th class="py-3 px-4" data-i18n="histMode">โหมดการจำลอง</th>
+              <th class="py-3 px-4" data-i18n="histRolls">ยอดสุ่มสะสม</th>
+              <th class="py-3 px-4" data-i18n="histCost">ค่าใช้จ่าย/งบศึก</th>
+              <th class="py-3 px-4" data-i18n="histSummary">ผลลัพธ์เกรดไอเทมที่ได้รับ</th>
+              <th class="py-3 px-4" data-i18n="histPrecision">ความเที่ยงตรงสถิติ</th>
+              <th class="py-3 px-4 text-center" data-i18n="histAudit">สถานะออดิท</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body" class="divide-y divide-cabal-border">
+            <tr>
+              <td colspan="7" class="py-8 text-center text-slate-500 font-tech uppercase" data-i18n="histEmpty">ไม่มีประวัติการจำลองในระบบในขณะนี้ เริ่มสุ่มดรอปเพื่อเปิดบันทึก HUD...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <!-- PAGINATION CONTROLS (NEW FEATURE) -->
+      <div id="history-pagination" class="mt-4 flex justify-between items-center text-xs font-tech px-2">
+        <span class="text-slate-400 uppercase">
+          <span data-i18n="histTotalRows">รายการทั้งหมด:</span> <strong id="hist-total-count" class="text-[#00F299] font-cyber ml-1">0</strong>
+        </span>
+        <div class="flex items-center gap-3">
+          <button id="hist-prev-btn" onclick="prevHistoryPage()" class="btn-cabal-green text-white px-3 py-1 rounded-lg text-[10px] font-cyber font-bold disabled:opacity-50 disabled:cursor-not-allowed transition">
+            <i class="fa-solid fa-angle-left"></i>
+          </button>
+          <span class="text-slate-300 font-cyber">
+            <span data-i18n="pageText">หน้า</span> <span id="hist-current-page" class="text-[#E5A93B] font-bold">1</span> / <span id="hist-total-pages" class="text-slate-500">1</span>
+          </span>
+          <button id="hist-next-btn" onclick="nextHistoryPage()" class="btn-cabal-green text-white px-3 py-1 rounded-lg text-[10px] font-cyber font-bold disabled:opacity-50 disabled:cursor-not-allowed transition">
+            <i class="fa-solid fa-angle-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- POP-UP MODAL A: INTERACTIVE SINGLE REVEAL (<10 ROLLS) -->
+  <div id="roll-modal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md hidden items-center justify-center z-50 p-4">
+    <canvas id="sparkle-canvas" class="absolute inset-0 pointer-events-none z-10"></canvas>
+    
+    <div id="modal-container-panel" class="w-full max-w-4xl bg-cabal-panel border border-[#00F299]/30 rounded-3xl p-6 relative overflow-hidden flex flex-col max-h-[90vh] shadow-glow-green">
+      
+      <!-- HUD header -->
+      <div class="flex justify-between items-center mb-6 border-b border-cabal-border pb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="h-2 w-2 rounded-full bg-[#00F299] animate-ping"></span>
+          <h3 class="font-cyber font-bold text-[#00F299] text-sm tracking-widest uppercase" data-i18n="arenaTitle">HUD GACHA CORE TRANSMUTATION ARENA</h3>
+        </div>
+        <button onclick="skipAnimation()" class="btn-cabal-green text-white text-xs font-cyber px-4 py-1.5 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-forward"></i> <span data-i18n="skipAnimBtn">SKIP ANIMATION</span>
+        </button>
+      </div>
+
+      <!-- Animation Area showing the scrolling card nodes -->
+      <div class="flex-1 overflow-y-auto py-8 flex flex-wrap justify-center gap-6 align-middle" id="cards-animation-strip">
+        <!-- Render cards dynamically -->
+      </div>
+
+      <!-- SSR Epic Win Screen overlay inside modal -->
+      <div id="epic-ssr-banner" class="hidden absolute inset-0 bg-slate-950/95 backdrop-blur-sm z-20 flex flex-col items-center justify-center text-center p-6 animate-fade-in">
+        <div class="h-20 w-20 bg-amber-500/10 border border-amber-500 rounded-full flex items-center justify-center shadow-glow-gold animate-bounce mb-4">
+          <i class="fa-solid fa-crown text-4xl text-amber-500 glow-gold"></i>
+        </div>
+        <h2 class="font-cyber font-black tracking-widest text-3xl text-amber-500 glow-gold mb-2 uppercase animate-pulse" data-i18n="legendaryUnlocked">LEGENDARY DROP TRANSMUTED</h2>
+        <p class="text-xs font-tech tracking-widest text-slate-300 mb-6 uppercase" data-i18n="epicUnlockedDesc">ระบบตรวจพบชิ้นส่วนระดับตำนาน Nevareth Core เกรดสูงสุด!</p>
+        <div id="epic-ssr-item-name" class="font-cyber font-black text-xl text-white bg-slate-900 border border-amber-500/50 px-8 py-3.5 rounded-2xl shadow-glow-gold tracking-widest mb-8 uppercase">
+          PERFECT CORE (HIGHEST)
+        </div>
+        <button onclick="closeEpicBanner()" class="btn-cabal-gold text-white font-cyber font-bold tracking-widest px-8 py-3 rounded-xl transition">
+          <span data-i18n="proceedPullBtn">PROCEED PULL</span>
+        </button>
+      </div>
+
+      <!-- pop-up HUD Footer -->
+      <div class="mt-6 flex justify-between items-center text-xs border-t border-cabal-border pt-4">
+        <span class="font-tech text-slate-400 uppercase" data-i18n="scanStats">สแกนผลึกประจุสถิติ...</span>
+        <button id="modal-close-btn" disabled onclick="closeRollModal()" class="bg-cabal-input border border-cabal-border text-slate-500 py-1.5 px-6 rounded-lg font-cyber transition" data-i18n="confirmResultsBtn">
+          WAITING FOR CONFIRM...
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POP-UP MODAL B: BATCH SUMMARY LIST (>10 ROLLS) -->
+  <div id="bulk-result-modal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md hidden items-center justify-center z-50 p-4">
+    <!-- Sparkle Canvas Overlay for SSR on Bulk -->
+    <canvas id="bulk-sparkle-canvas" class="absolute inset-0 pointer-events-none z-10"></canvas>
+    
+    <div id="bulk-modal-container" class="w-full max-w-4xl bg-cabal-panel border border-[#00F299]/30 rounded-3xl p-6 relative overflow-hidden flex flex-col max-h-[85vh] shadow-glow-green">
+      <div class="absolute -right-24 -top-24 w-48 h-48 bg-[#00F299]/5 rounded-full blur-3xl"></div>
+      
+      <!-- Pop-up HUD Header -->
+      <div class="flex justify-between items-center mb-6 border-b border-cabal-border pb-3.5">
+        <div class="flex items-center gap-2.5">
+          <span class="h-2 w-2 rounded-full bg-[#00F299] animate-ping"></span>
+          <h3 class="font-cyber font-bold text-[#00F299] text-sm tracking-widest uppercase" data-i18n="bulkTitle">HUD TRANSMUTATION REPORT: BULK EXTRACTION</h3>
+        </div>
+        <button onclick="closeBulkModal()" class="text-xs font-cyber bg-cabal-input hover:bg-slate-900 border border-cabal-border hover:border-cabal-accent text-slate-300 px-4 py-2 rounded-xl transition">
+          <i class="fa-solid fa-xmark mr-1"></i> <span data-i18n="closeHudBtn">CLOSE HUD</span>
+        </button>
+      </div>
+
+      <!-- Quick Summary Cards inside bulk pop-up -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-cabal-card border border-cabal-border rounded-xl p-3.5 text-center">
+          <span class="text-[9px] font-cyber text-slate-400 block mb-0.5">SSR (LEGENDARY)</span>
+          <strong id="bulk-ssr-count" class="font-cyber text-lg text-cabal-ssr glow-gold">0</strong>
+        </div>
+        <div class="bg-cabal-card border border-cabal-border rounded-xl p-3.5 text-center">
+          <span class="text-[9px] font-cyber text-slate-400 block mb-0.5">SR (EPIC)</span>
+          <strong id="bulk-sr-count" class="font-cyber text-lg text-[#00F299] glow-green">0</strong>
+        </div>
+        <div class="bg-cabal-card border border-cabal-border rounded-xl p-3.5 text-center">
+          <span class="text-[9px] font-cyber text-slate-400 block mb-0.5">R (RARE)</span>
+          <strong id="bulk-r-count" class="font-cyber text-lg text-cabal-r">0</strong>
+        </div>
+        <div class="bg-cabal-card border border-cabal-border rounded-xl p-3.5 text-center">
+          <span class="text-[9px] font-cyber text-slate-400 block mb-0.5">N (COMMON)</span>
+          <strong id="bulk-n-count" class="font-cyber text-lg text-cabal-n">0</strong>
+        </div>
+      </div>
+
+      <!-- Scrollable Grid List grouped & colored by Rarity -->
+      <div class="flex-1 overflow-y-auto bg-cabal-input rounded-2xl border border-cabal-border p-4">
+        <div id="bulk-items-list-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- pop-up HUD Footer -->
+      <div class="mt-6 flex flex-col md:flex-row justify-between items-center gap-4 border-t border-cabal-border pt-4">
+        <div class="flex items-center gap-3 text-xs font-tech text-slate-400">
+          <span class="uppercase"><span data-i18n="bulkTotalRolls">ยอดรวมการสุ่ม:</span> <strong id="bulk-total-rolls" class="text-white font-cyber">0</strong> Rolls</span>
+          <span class="text-slate-600">|</span>
+          <span class="uppercase"><span data-i18n="bulkTotalCost">ค่าใช้จ่ายทั้งหมด:</span> <strong id="bulk-total-cost" class="text-[#E5A93B]">0</strong> Gem</span>
+        </div>
+        <div class="flex gap-3 w-full md:w-auto">
+          <button onclick="exportLatestPullsCSV();" class="flex-1 md:flex-none btn-cabal-gold text-white text-xs font-cyber px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 transition duration-300">
+            <i class="fa-solid fa-file-csv text-white"></i> <span data-i18n="downloadReportCsv">DOWNLOAD REPORT (.CSV)</span>
+          </button>
+          <button onclick="closeBulkModal()" class="flex-1 md:flex-none btn-cabal-green text-white px-8 py-2.5 rounded-xl font-cyber font-bold uppercase transition">
+            <span data-i18n="dismissHudBtn">DISMISS HUD</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC ENGINE -->\n  <script>
+
+  // ----------------------------------------------------
+  // LOCAL STORAGE PERSISTENCE ENGINE (NEW FEATURE)
+  // ----------------------------------------------------
+  function saveStateToLocalStorage() {
+    try {
+      const dataToSave = {
+        itemPool: state.itemPool,
+        history: state.history,
+        sessionCounter: state.sessionCounter,
+        pityCounter: state.pityCounter,
+        pityEnabled: state.pityEnabled,
+        pityLimit: state.pityLimit,
+        freeRollEnabled: state.freeRollEnabled,
+        freeRollPaid: state.freeRollPaid,
+        freeRollFree: state.freeRollFree,
+        currentLang: state.currentLang,
+        audioEnabled: state.audioEnabled,
+        rates: {
+          ssr: document.getElementById('rate-ssr').value,
+          sr: document.getElementById('rate-sr').value,
+          r: document.getElementById('rate-r').value,
+          n: document.getElementById('rate-n').value,
+        },
+        sim: {
+          rollCount: document.getElementById('roll-count').value,
+          rollPrice: document.getElementById('roll-price').value,
+          mcBudget: document.getElementById('mc-budget').value,
+          mcPrice: document.getElementById('mc-price').value,
+          mcSimulations: document.getElementById('mc-simulations').value
+        }
+      };
+      localStorage.setItem('cabal_gacha_simulator_state', JSON.stringify(dataToSave));
+    } catch (e) {
+      console.error('Failed to save to localStorage', e);
+    }
+  }
+
+  function loadStateFromLocalStorage() {
+    try {
+      const saved = localStorage.getItem('cabal_gacha_simulator_state');
+      if (!saved) return false;
+      const loaded = JSON.parse(saved);
+      if (loaded.itemPool) state.itemPool = loaded.itemPool;
+      if (loaded.history) state.history = loaded.history;
+      if (loaded.sessionCounter !== undefined) state.sessionCounter = loaded.sessionCounter;
+      if (loaded.pityCounter !== undefined) state.pityCounter = loaded.pityCounter;
+      if (loaded.pityEnabled !== undefined) {
+        state.pityEnabled = loaded.pityEnabled;
+        document.getElementById('pity-enabled').checked = loaded.pityEnabled;
+      }
+      if (loaded.pityLimit !== undefined) {
+        state.pityLimit = loaded.pityLimit;
+        document.getElementById('pity-limit').value = loaded.pityLimit;
+      }
+      if (loaded.freeRollEnabled !== undefined) {
+        state.freeRollEnabled = loaded.freeRollEnabled;
+        document.getElementById('free-roll-enabled').checked = loaded.freeRollEnabled;
+      }
+      if (loaded.freeRollPaid !== undefined) {
+        state.freeRollPaid = loaded.freeRollPaid;
+        document.getElementById('free-roll-paid').value = loaded.freeRollPaid;
+      }
+      if (loaded.freeRollFree !== undefined) {
+        state.freeRollFree = loaded.freeRollFree;
+        document.getElementById('free-roll-free').value = loaded.freeRollFree;
+      }
+      if (loaded.currentLang !== undefined) {
+        state.currentLang = loaded.currentLang;
+      }
+      if (loaded.audioEnabled !== undefined) {
+        state.audioEnabled = loaded.audioEnabled;
+      }
+      if (loaded.rates) {
+        if (loaded.rates.ssr !== undefined) document.getElementById('rate-ssr').value = loaded.rates.ssr;
+        if (loaded.rates.sr !== undefined) document.getElementById('rate-sr').value = loaded.rates.sr;
+        if (loaded.rates.r !== undefined) document.getElementById('rate-r').value = loaded.rates.r;
+        if (loaded.rates.n !== undefined) document.getElementById('rate-n').value = loaded.rates.n;
+      }
+      if (loaded.sim) {
+        if (loaded.sim.rollCount !== undefined) document.getElementById('roll-count').value = loaded.sim.rollCount;
+        if (loaded.sim.rollPrice !== undefined) document.getElementById('roll-price').value = loaded.sim.rollPrice;
+        if (loaded.sim.mcBudget !== undefined) document.getElementById('mc-budget').value = loaded.sim.mcBudget;
+        if (loaded.sim.mcPrice !== undefined) document.getElementById('mc-price').value = loaded.sim.mcPrice;
+        if (loaded.sim.mcSimulations !== undefined) document.getElementById('mc-simulations').value = loaded.sim.mcSimulations;
+      }
+      return true;
+    } catch (e) {
+      console.error('Failed to load from localStorage', e);
+      return false;
+    }
+  }
+
+  function setupInputPersistenceListeners() {
+    const inputs = [
+      'rate-ssr', 'rate-sr', 'rate-r', 'rate-n',
+      'roll-count', 'roll-price', 'pity-limit',
+      'mc-budget', 'mc-price', 'mc-simulations',
+      'free-roll-paid', 'free-roll-free'
+    ];
+    inputs.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', saveStateToLocalStorage);
+        el.addEventListener('change', saveStateToLocalStorage);
+      }
+    });
+  }
+
+  // Edit item action
+  function editItem(index) {
+    playClickSound();
+    const item = state.itemPool[index];
+    const newName = prompt(state.currentLang === 'th' ? "แก้ไขชื่อไอเทม:" : "Edit Item Name:", item.name);
+    if (newName === null) return;
+    const cleanName = newName.trim();
+    if (!cleanName) return;
+    
+    const newRarity = prompt(
+      state.currentLang === 'th' 
+        ? "ป้อนเกรดไอเทม (ssr, sr, r, n):" 
+        : "Enter item rarity (ssr, sr, r, n):", 
+      item.rarity
+    );
+    if (newRarity === null) return;
+    const cleanRarity = newRarity.trim().toLowerCase();
+    if (['ssr', 'sr', 'r', 'n'].includes(cleanRarity)) {
+      state.itemPool[index].name = cleanName;
+      state.itemPool[index].rarity = cleanRarity;
+      renderItemPool();
+      validateAndRecalculateRates();
+      saveStateToLocalStorage();
+    } else {
+      alert(state.currentLang === 'th' ? "ระดับความหายากไม่ถูกต้อง!" : "Invalid rarity grade!");
+    }
+  }
+
+  // ----------------------------------------------------
+  // GLOBAL STATE & SYSTEM CACHE
+  // ----------------------------------------------------
+  const state = {
+    currentLang: 'th',
+    audioEnabled: true,
+    pityEnabled: false,
+    pityLimit: 80,
+    pityCounter: 0,
+    freeRollEnabled: false,
+    freeRollPaid: 10,
+    freeRollFree: 1,
+    latestPulls: [],
+    history: [],
+    itemPool: [],
+    sessionCounter: 0,
+    historyPage: 1,
+    historyPageSize: 10
+  };
+
+  let mcHasRun = false;
+  let latestMCData = null;
+  let audioCtx = null;
+  let revealTimer = null;
+  let particleCanvas = null;
+  let particleCtx = null;
+  let particleAnimId = null;
+
+  // Default Cabal item pool presets
+  const DEFAULT_PRESETS = [
+    { name: "Perfect Core (Highest)", rarity: "ssr" },
+    { name: "Mithril Blade +15", rarity: "ssr" },
+    { name: "Force Wings (Epic)", rarity: "ssr" },
+    { name: "Astral Board Card - PW5", rarity: "ssr" },
+    { name: "Force Core (Highest)", rarity: "sr" },
+    { name: "Shadow Steel Armor +9", rarity: "sr" },
+    { name: "Archridium Greatsword", rarity: "sr" },
+    { name: "Astral Bike Card - Type Blue", rarity: "sr" },
+    { name: "Force Core (High)", rarity: "r" },
+    { name: "Titanium Boots +7", rarity: "r" },
+    { name: "Archridium Helm", rarity: "r" },
+    { name: "Ring of Fighter +2", rarity: "r" },
+    { name: "Force Core (Medium)", rarity: "n" },
+    { name: "Iron Greaves", rarity: "n" },
+    { name: "Titanium Gauntlets", rarity: "n" },
+    { name: "HP Potion (Large)", rarity: "n" }
+  ];
+
+  // ----------------------------------------------------
+  // INTERACTIVE 100% OFFLINE AUDIO SYNTHESIZER (Web Audio API)
+  // ----------------------------------------------------
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function playClickSound() {
+    if (!state.audioEnabled) return;
+    initAudio();
+    try {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.1);
+      
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+      
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.1);
+    } catch (e) {}
+  }
+
+  function playSpinTick() {
+    if (!state.audioEnabled) return;
+    initAudio();
+    try {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(120, audioCtx.currentTime);
+      
+      gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+      
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.04);
+    } catch (e) {}
+  }
+
+  function playSSRWinFanfare() {
+    if (!state.audioEnabled) return;
+    initAudio();
+    try {
+      const now = audioCtx.currentTime;
+      // Majestic electronic chord arpeggio
+      const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((freq, index) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now + index * 0.12);
+        
+        gain.gain.setValueAtTime(0.08, now + index * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.12 + 0.5);
+        
+        osc.start(now + index * 0.12);
+        osc.stop(now + index * 0.12 + 0.5);
+      });
+    } catch (e) {}
+  }
+
+  function playSRWinSound() {
+    if (!state.audioEnabled) return;
+    initAudio();
+    try {
+      const now = audioCtx.currentTime;
+      const notes = [329.63, 392.00, 523.25, 659.25];
+      notes.forEach((freq, index) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + index * 0.1);
+        
+        gain.gain.setValueAtTime(0.06, now + index * 0.1);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.1 + 0.35);
+        
+        osc.start(now + index * 0.1);
+        osc.stop(now + index * 0.1 + 0.35);
+      });
+    } catch (e) {}
+  }
+
+  function playRewardSound() {
+    if (!state.audioEnabled) return;
+    initAudio();
+    try {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(350, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(650, audioCtx.currentTime + 0.12);
+      
+      gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+      
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.12);
+    } catch (e) {}
+  }
+
+  function toggleAudio() {
+    state.audioEnabled = !state.audioEnabled;
+    const btn = document.getElementById('audio-toggle-btn');
+    const icon = document.getElementById('audio-icon');
+    const text = document.getElementById('audio-status-text');
+    
+    if (state.audioEnabled) {
+      icon.className = "fa-solid fa-volume-high text-xs";
+      text.setAttribute('data-i18n', 'audioOn');
+      text.innerText = state.currentLang === 'th' ? "เปิดเสียง" : "AUDIO ON";
+      btn.className = "flex items-center gap-2 bg-[#0C1021] border border-cabal-border hover:border-[#00F299] px-3 py-1.5 rounded-lg text-[#00F299] shadow-glow-green transition";
+      playClickSound();
+    } else {
+      icon.className = "fa-solid fa-volume-xmark text-xs";
+      text.setAttribute('data-i18n', 'audioOff');
+      text.innerText = state.currentLang === 'th' ? "ปิดเสียง" : "AUDIO OFF";
+      btn.className = "flex items-center gap-2 bg-[#0C1021] border border-cabal-border hover:border-rose-500/50 px-3 py-1.5 rounded-lg text-rose-500 transition";
+    }
+    saveStateToLocalStorage();
+  }
+
+  // ----------------------------------------------------
+  // CUSTOM VECTOR ART SVG GENERATOR FOR Rarity Grades
+  // ----------------------------------------------------
+  function getItemSVG(rarity, name) {
+    let glowColor = {
+      ssr: '#E5A93B',
+      sr: '#00F299',
+      r: '#06B6D4',
+      n: '#64748B'
+    }[rarity] || '#ffffff';
+
+    if (rarity === 'ssr') {
+      // Spinning orbital perfect core vector art (Metallic Gold)
+      return `
+        <svg class="w-16 h-16 mx-auto constant-float-item" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="glow-gold-${name.replace(/\s+/g, '')}" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#E5A93B" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#E5A93B" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="45" fill="url(#glow-gold-${name.replace(/\s+/g, '')})" />
+          <ellipse cx="50" cy="50" rx="35" ry="10" fill="none" stroke="#E5A93B" stroke-width="1.8" transform="rotate(30 50 50)">
+            <animateTransform attributeName="transform" type="rotate" values="30 50 50; 390 50 50" dur="4s" repeatCount="indefinite" />
+          </ellipse>
+          <ellipse cx="50" cy="50" rx="35" ry="10" fill="none" stroke="#E5A93B" stroke-width="1" transform="rotate(-30 50 50)">
+            <animateTransform attributeName="transform" type="rotate" values="-30 50 50; 330 50 50" dur="5s" repeatCount="indefinite" />
+          </ellipse>
+          <polygon points="50,15 80,32 80,68 50,85 20,68 20,32" fill="none" stroke="#E5A93B" stroke-width="1.5" stroke-dasharray="8 4" />
+          <circle cx="50" cy="50" r="10" fill="#E5A93B">
+            <animate attributeName="r" values="8;11;8" dur="1.8s" repeatCount="indefinite" />
+          </circle>
+          <circle cx="35" cy="35" r="1" fill="#fff"><animate attributeName="opacity" values="0.1;1;0.1" dur="1.2s" repeatCount="indefinite"/></circle>
+          <circle cx="65" cy="65" r="1" fill="#fff"><animate attributeName="opacity" values="1;0.1;1" dur="1.8s" repeatCount="indefinite"/></circle>
+        </svg>
+      `;
+    } else if (rarity === 'sr') {
+      // Force laser sweep blade (Emerald Green CI theme)
+      return `
+        <svg class="w-16 h-16 mx-auto constant-float-item" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="glow-green-${name.replace(/\s+/g, '')}" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#00F299" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="#00F299" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="40" fill="url(#glow-green-${name.replace(/\s+/g, '')})" />
+          <polygon points="50,12 78,50 50,88 22,50" fill="none" stroke="#00F299" stroke-width="1.8" />
+          <line x1="50" y1="20" x2="50" y2="80" stroke="#00F299" stroke-width="2.5" stroke-linecap="round">
+            <animate attributeName="stroke-width" values="1.2;3.5;1.2" dur="1.4s" repeatCount="indefinite"/>
+          </line>
+          <line x1="25" y1="50" x2="75" y2="50" stroke="#00F299" stroke-width="1" stroke-dasharray="4 2"/>
+          <polygon points="50,44 56,50 50,56 44,50" fill="#00F299" />
+        </svg>
+      `;
+    } else if (rarity === 'r') {
+      // Rune energy node shield (Cyan R theme)
+      return `
+        <svg class="w-16 h-16 mx-auto constant-float-item" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="glow-cyan-${name.replace(/\s+/g, '')}" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#06B6D4" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="40" fill="url(#glow-cyan-${name.replace(/\s+/g, '')})" />
+          <polygon points="50,20 76,65 24,65" fill="none" stroke="#06B6D4" stroke-width="1.5" />
+          <circle cx="50" cy="50" r="18" fill="none" stroke="#06B6D4" stroke-width="1.2" stroke-dasharray="6 3"/>
+          <circle cx="50" cy="50" r="7" fill="#06B6D4" />
+        </svg>
+      `;
+    } else {
+      // Basic core pot (Silver Grey N theme)
+      return `
+        <svg class="w-16 h-16 mx-auto constant-float-item" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="32" fill="none" stroke="#64748B" stroke-width="1.5" />
+          <circle cx="50" cy="50" r="22" fill="#070A14" stroke="#64748B" stroke-width="1" />
+          <polygon points="50,40 58,45 58,55 50,60 42,55 42,45" fill="#64748B" opacity="0.7" />
+        </svg>
+      `;
+    }
+  }
+
+  // ----------------------------------------------------
+  // ITEM POOL MANAGEMENT
+  // ----------------------------------------------------
+  function loadPreset(type) {
+    state.itemPool = JSON.parse(JSON.stringify(DEFAULT_PRESETS));
+    renderItemPool();
+    validateAndRecalculateRates();
+    playClickSound();
+    saveStateToLocalStorage();
+  }
+
+  function renderItemPool() {
+    const tbody = document.getElementById('item-table-body');
+    tbody.innerHTML = '';
+    
+    if (state.itemPool.length === 0) {
+      const emptyText = TRANSLATIONS[state.currentLang].emptyPool || "Pool is empty!";
+      tbody.innerHTML = `<tr><td colspan="3" class="py-8 text-center text-slate-500 font-tech uppercase">${emptyText}</td></tr>`;
+      updatePoolCounters();
+      return;
+    }
+
+    state.itemPool.forEach((item, index) => {
+      let badgeStyle = "";
+      if (item.rarity === 'ssr') badgeStyle = "text-cabal-ssr font-bold uppercase shadow-glow-gold";
+      else if (item.rarity === 'sr') badgeStyle = "text-cabal-sr font-bold uppercase shadow-glow-green";
+      else if (item.rarity === 'r') badgeStyle = "text-cabal-r font-bold uppercase shadow-glow-blue";
+      else badgeStyle = "text-cabal-n font-bold uppercase";
+
+      tbody.innerHTML += `
+        <tr class="border-b border-cabal-border/50 hover:bg-[#070A14]/40 transition">
+          <td class="py-2.5 px-3 font-medium flex items-center gap-2">
+            <span class="inline-block w-1.5 h-1.5 rounded-full" style="background-color: ${item.rarity === 'ssr' ? '#E5A93B' : item.rarity === 'sr' ? '#00F299' : item.rarity === 'r' ? '#06B6D4' : '#64748B'}"></span>
+            ${item.name}
+          </td>
+          <td class="py-2.5 px-3">
+            <span class="${badgeStyle}">${item.rarity.toUpperCase()}</span>
+          </td>
+          <td class="py-2.5 px-3 text-center">
+            <div class="flex justify-center gap-1.5">
+              <button onclick="editItem(${index})" class="text-cyan-400 hover:text-cyan-200 transition px-2 py-0.5 rounded border border-cyan-950/20 hover:bg-cyan-950/20">
+                <i class="fa-solid fa-pen-to-square text-xs"></i>
+              </button>
+              <button onclick="deleteItem(${index})" class="text-rose-400 hover:text-rose-200 transition px-2 py-0.5 rounded border border-rose-950/20 hover:bg-rose-950/20">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+
+    updatePoolCounters();
+  }
+
+  function handleAddItem(event) {
+    event.preventDefault();
+    const nameInput = document.getElementById('add-item-name');
+    const raritySelect = document.getElementById('add-item-rarity');
+    
+    const name = nameInput.value.trim();
+    const rarity = raritySelect.value;
+    
+    if (name) {
+      state.itemPool.push({ name, rarity });
+      nameInput.value = '';
+      renderItemPool();
+      validateAndRecalculateRates();
+      playClickSound();
+      saveStateToLocalStorage();
+    }
+  }
+
+  function deleteItem(index) {
+    state.itemPool.splice(index, 1);
+    renderItemPool();
+    validateAndRecalculateRates();
+    playClickSound();
+    saveStateToLocalStorage();
+  }
+
+  function updatePoolCounters() {
+    const total = state.itemPool.length;
+    document.getElementById('total-item-count').innerText = total;
+    
+    const ssr = state.itemPool.filter(i => i.rarity === 'ssr').length;
+    const sr = state.itemPool.filter(i => i.rarity === 'sr').length;
+    const r = state.itemPool.filter(i => i.rarity === 'r').length;
+    const n = state.itemPool.filter(i => i.rarity === 'n').length;
+    
+    document.getElementById('count-ssr').innerText = ssr;
+    document.getElementById('count-sr').innerText = sr;
+    document.getElementById('count-r').innerText = r;
+    document.getElementById('count-n').innerText = n;
+  }
+
+  // ----------------------------------------------------
+  // GACHA RATES VALIDATION & MATH CONTROLS
+  // ----------------------------------------------------
+  function validateAndRecalculateRates() {
+    const ssr = parseFloat(document.getElementById('rate-ssr').value) || 0;
+    const sr = parseFloat(document.getElementById('rate-sr').value) || 0;
+    const r = parseFloat(document.getElementById('rate-r').value) || 0;
+    const n = parseFloat(document.getElementById('rate-n').value) || 0;
+    
+    const total = ssr + sr + r + n;
+    const badge = document.getElementById('rate-sum-badge');
+    const icon = document.getElementById('rate-sum-status-icon');
+    const banner = document.getElementById('global-error-banner');
+    const msg = document.getElementById('global-error-msg');
+    
+    badge.innerText = total.toFixed(2) + "%";
+    
+    let isError = false;
+    let errorText = "";
+    
+    if (ssr < 0 || sr < 0 || r < 0 || n < 0) {
+      isError = true;
+      errorText = TRANSLATIONS[state.currentLang].errNegative || "Negative drop rates are strictly prohibited";
+    } else if (Math.abs(total - 100.00) > 0.001) {
+      isError = true;
+      errorText = (TRANSLATIONS[state.currentLang].errRatesSum || "Total rates must sum exactly to 100%") + total.toFixed(2) + "% )";
+    } else {
+      // Check if pools are missing for non-zero rates
+      const ssrPool = state.itemPool.filter(i => i.rarity === 'ssr').length;
+      const srPool = state.itemPool.filter(i => i.rarity === 'sr').length;
+      const rPool = state.itemPool.filter(i => i.rarity === 'r').length;
+      const nPool = state.itemPool.filter(i => i.rarity === 'n').length;
+      
+      if (ssr > 0 && ssrPool === 0) {
+        isError = true;
+        errorText = TRANSLATIONS[state.currentLang].errNoSsr || "SSR drop rate > 0% but no SSR items exist.";
+      } else if (sr > 0 && srPool === 0) {
+        isError = true;
+        errorText = TRANSLATIONS[state.currentLang].errNoSr || "SR drop rate > 0% but no SR items exist.";
+      } else if (r > 0 && rPool === 0) {
+        isError = true;
+        errorText = TRANSLATIONS[state.currentLang].errNoR || "Rare drop rate > 0% but no Rare items exist.";
+      } else if (n > 0 && nPool === 0) {
+        isError = true;
+        errorText = TRANSLATIONS[state.currentLang].errNoN || "Common drop rate > 0% but no Common items exist.";
+      }
+    }
+    
+    if (isError) {
+      badge.className = "font-cyber font-bold text-sm text-red-500";
+      icon.className = "fa-solid fa-circle-exclamation text-red-500 text-sm";
+      banner.className = "mb-8 bg-red-950/45 border border-red-500/40 rounded-2xl p-5 flex items-start gap-4 shadow-glow-red animate-pulse";
+      msg.innerText = errorText;
+    } else {
+      badge.className = "font-cyber font-bold text-sm text-emerald-400";
+      icon.className = "fa-solid fa-circle-check text-emerald-400 text-sm";
+      banner.className = "hidden";
+    }
+    
+    return !isError;
+  }
+
+  function togglePityUI() {
+    playClickSound();
+    const enabled = document.getElementById('pity-enabled').checked;
+    state.pityEnabled = enabled;
+    document.getElementById('pity-limit').disabled = !enabled;
+    
+    const hud = document.getElementById('pity-counter-hud');
+    if (enabled) {
+      hud.classList.remove('hidden');
+      document.getElementById('max-pity-counter').innerText = document.getElementById('pity-limit').value;
+      state.pityLimit = parseInt(document.getElementById('pity-limit').value) || 80;
+    } else {
+      hud.classList.add('hidden');
+    }
+    saveStateToLocalStorage();
+  }
+
+  function toggleFreeRollUI() {
+    playClickSound();
+    const enabled = document.getElementById('free-roll-enabled').checked;
+    state.freeRollEnabled = enabled;
+    document.getElementById('free-roll-paid').disabled = !enabled;
+    document.getElementById('free-roll-free').disabled = !enabled;
+    saveStateToLocalStorage();
+  }
+
+  function switchTab(tab) {
+    playClickSound();
+    const singleBtn = document.getElementById('tab-btn-single');
+    const mcBtn = document.getElementById('tab-btn-mc');
+    const singleContent = document.getElementById('tab-content-single');
+    const mcContent = document.getElementById('tab-content-mc');
+    
+    if (tab === 'single') {
+      singleBtn.className = "flex-1 pb-3 text-sm font-cyber font-bold tracking-widest border-b-2 border-[#00F299] text-[#00F299] transition";
+      mcBtn.className = "flex-1 pb-3 text-sm font-cyber font-bold tracking-widest border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition";
+      singleContent.classList.remove('hidden');
+      mcContent.classList.add('hidden');
+      
+      const statsPanel = document.getElementById('standard-results-dashboard');
+      const mcPanel = document.getElementById('mc-results-dashboard');
+      statsPanel.classList.remove('hidden');
+      mcPanel.classList.add('hidden');
+    } else {
+      mcBtn.className = "flex-1 pb-3 text-sm font-cyber font-bold tracking-widest border-b-2 border-[#E5A93B] text-[#E5A93B] transition";
+      singleBtn.className = "flex-1 pb-3 text-sm font-cyber font-bold tracking-widest border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition";
+      mcContent.classList.remove('hidden');
+      singleContent.classList.add('hidden');
+      
+      const statsPanel = document.getElementById('standard-results-dashboard');
+      const mcPanel = document.getElementById('mc-results-dashboard');
+      statsPanel.classList.add('hidden');
+      mcPanel.classList.remove('hidden');
+      
+      if (mcHasRun) {
+        mcPanel.classList.remove('hidden');
+      }
+    }
+  }
+
+  // ----------------------------------------------------
+  // CORE SIMULATION DRAW LOGIC Engine
+  // ----------------------------------------------------
+  function runSimulation() {
+    if (!validateAndRecalculateRates()) {
+      playClickSound();
+      return;
+    }
+    
+    const count = parseInt(document.getElementById('roll-count').value) || 10;
+    const price = parseFloat(document.getElementById('roll-price').value) || 0;
+    
+    if (count <= 0) {
+      alert(state.currentLang === 'th' ? "จำนวนครั้งที่สุ่มต้องมากกว่า 0 ครั้ง!" : "Pulls count must be greater than 0!");
+      return;
+    }
+    if (price < 0) {
+      alert(state.currentLang === 'th' ? "ราคาต่อครั้งต้องไม่ติดลบ!" : "Price per pull cannot be negative!");
+      return;
+    }
+    if (state.pityEnabled) {
+      const pityLimitInput = parseInt(document.getElementById('pity-limit').value) || 80;
+      if (pityLimitInput <= 0) {
+        alert(state.currentLang === 'th' ? "จำนวนรอบการันตี Pity ต้องมากกว่า 0 ครั้ง!" : "Pity guarantee limit must be greater than 0!");
+        return;
+      }
+      state.pityLimit = pityLimitInput;
+    }
+    
+    const rateSsr = parseFloat(document.getElementById('rate-ssr').value);
+    const rateSr = parseFloat(document.getElementById('rate-sr').value);
+    const rateR = parseFloat(document.getElementById('rate-r').value);
+    
+    const ssrPool = state.itemPool.filter(i => i.rarity === 'ssr');
+    const srPool = state.itemPool.filter(i => i.rarity === 'sr');
+    const rPool = state.itemPool.filter(i => i.rarity === 'r');
+    const nPool = state.itemPool.filter(i => i.rarity === 'n');
+    
+    state.pityLimit = parseInt(document.getElementById('pity-limit').value) || 80;
+    
+    const sessionPulls = [];
+    
+    for (let index = 0; index < count; index++) {
+      let rarity = 'n';
+      
+      if (state.pityEnabled && (state.pityCounter + 1 >= state.pityLimit)) {
+        rarity = 'ssr';
+      } else {
+        const roll = Math.random() * 100;
+        if (roll <= rateSsr) {
+          rarity = 'ssr';
+        } else if (roll <= rateSsr + rateSr) {
+          rarity = 'sr';
+        } else if (roll <= rateSsr + rateSr + rateR) {
+          rarity = 'r';
+        } else {
+          rarity = 'n';
+        }
+      }
+      
+      // Pull actual item from specific pool
+      let targetPool = nPool;
+      if (rarity === 'ssr') targetPool = ssrPool;
+      else if (rarity === 'sr') targetPool = srPool;
+      else if (rarity === 'r') targetPool = rPool;
+      
+      const pulledItem = targetPool[Math.floor(Math.random() * targetPool.length)];
+      
+      sessionPulls.push({
+        name: pulledItem.name,
+        rarity: rarity,
+        pullIndex: state.latestPulls.length + index + 1
+      });
+      
+      // Update Pity Counter
+      if (state.pityEnabled) {
+        if (rarity === 'ssr') {
+          state.pityCounter = 0;
+        } else {
+          state.pityCounter++;
+        }
+      }
+    }
+    
+    state.latestPulls = sessionPulls;
+    
+    // Save to historical records
+    const sessionCost = count * price;
+    const ssrCount = sessionPulls.filter(p => p.rarity === 'ssr').length;
+    const srCount = sessionPulls.filter(p => p.rarity === 'sr').length;
+    const rCount = sessionPulls.filter(p => p.rarity === 'r').length;
+    const nCount = sessionPulls.filter(p => p.rarity === 'n').length;
+    
+    state.sessionCounter++;
+    const newSession = {
+      id: state.sessionCounter,
+      mode: state.currentLang === 'th' ? "จำลองเปิดประจุผลึก" : "Standard Pulls",
+      rolls: count,
+      cost: sessionCost.toFixed(0) + " Gem",
+      summary: `SSR: ${ssrCount} | SR: ${srCount} | R: ${rCount} | N: ${nCount}`,
+      precision: calculatePrecision(sessionPulls, rateSsr, rateSr, rateR),
+      audit: "PASSED"
+    };
+    state.history.unshift(newSession);
+    state.historyPage = 1; // Auto reset to page 1 to see latest results
+    
+    // Trigger pop-up reveal arena
+    if (count <= 10) {
+      startRevealAnimation(sessionPulls);
+    } else {
+      showBulkResults(sessionPulls, sessionCost);
+    }
+    
+    // Update dashboard statistics
+    finishAndDisplayResults(sessionPulls, sessionCost);
+    saveStateToLocalStorage();
+  }
+
+  function calculatePrecision(pulls, targetSsr, targetSr, targetR) {
+    if (pulls.length === 0) return "100.00%";
+    const ssrAct = (pulls.filter(p => p.rarity === 'ssr').length / pulls.length) * 100;
+    const srAct = (pulls.filter(p => p.rarity === 'sr').length / pulls.length) * 100;
+    const rAct = (pulls.filter(p => p.rarity === 'r').length / pulls.length) * 100;
+    
+    const diff = Math.abs(ssrAct - targetSsr) + Math.abs(srAct - targetSr) + Math.abs(rAct - targetR);
+    const precision = Math.max(0, 100 - diff);
+    return precision.toFixed(2) + "%";
+  }
+
+  // ----------------------------------------------------
+  // INTERACTIVE REVEAL CARD ANIMATIONS
+  // ----------------------------------------------------
+  let revealIndex = 0;
+  let currentSessionPulls = [];
+  
+  function startRevealAnimation(pulls) {
+    playClickSound();
+    currentSessionPulls = pulls;
+    revealIndex = 0;
+    
+    const modal = document.getElementById('roll-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    
+    const closeBtn = document.getElementById('modal-close-btn');
+    closeBtn.disabled = true;
+    closeBtn.innerText = state.currentLang === 'th' ? "กำลังสกัดผลึก..." : "TRANSMUTING CORES...";
+    closeBtn.className = "bg-cabal-input border border-cabal-border text-slate-600 py-1.5 px-6 rounded-lg font-cyber transition cursor-not-allowed";
+    
+    const strip = document.getElementById('cards-animation-strip');
+    strip.innerHTML = '';
+    
+    triggerNextCardReveal();
+  }
+
+  function triggerNextCardReveal() {
+    if (revealIndex >= currentSessionPulls.length) {
+      // Completed reveal
+      const closeBtn = document.getElementById('modal-close-btn');
+      closeBtn.disabled = false;
+      closeBtn.innerText = state.currentLang === 'th' ? "ยืนยันผลการสุ่ม" : "CONFIRM RESULTS";
+      closeBtn.className = "btn-cabal-green text-white py-1.5 px-6 rounded-lg font-cyber transition shadow-glow-green cursor-pointer";
+      return;
+    }
+    
+    const pull = currentSessionPulls[revealIndex];
+    const strip = document.getElementById('cards-animation-strip');
+    
+    const container = document.createElement('div');
+    container.className = "card-container w-28 h-40 relative";
+    
+    let glowBorder = {
+      ssr: 'border-[#E5A93B] shadow-glow-gold bg-amber-950/20',
+      sr: 'border-[#00F299] shadow-glow-green bg-emerald-950/20',
+      r: 'border-[#06B6D4] shadow-glow-blue bg-cyan-950/20',
+      n: 'border-slate-700 bg-slate-950/40'
+    }[pull.rarity];
+
+    let textColor = {
+      ssr: 'text-cabal-ssr glow-gold',
+      sr: 'text-cabal-sr glow-green',
+      r: 'text-cabal-r glow-blue',
+      n: 'text-slate-400'
+    }[pull.rarity];
+    
+    container.innerHTML = `
+      <div class="card-inner w-full h-full absolute transition-all duration-700">
+        <!-- Back side (Initial) -->
+        <div class="card-back absolute inset-0 bg-[#0C1021] cyber-deck-card border border-cabal-border flex flex-col items-center justify-center text-center p-2 rounded-xl">
+          <div class="h-10 w-10 bg-slate-900 border border-cabal-border/50 rounded-full flex items-center justify-center mb-1">
+            <i class="fa-solid fa-cube text-slate-500 text-sm animate-pulse"></i>
+          </div>
+          <span class="text-[8px] font-cyber text-slate-500 uppercase tracking-widest">NEVARETH CORE</span>
+        </div>
+        <!-- Front side (Revealed) -->
+        <div class="card-front absolute inset-0 bg-[#070A14] cyber-deck-card border ${glowBorder} flex flex-col items-center justify-between text-center p-2.5 rounded-xl">
+          <span class="text-[8px] font-cyber font-bold uppercase tracking-wider ${textColor}">${pull.rarity}</span>
+          ${getItemSVG(pull.rarity, pull.name)}
+          <span class="text-[9px] font-bold text-slate-200 uppercase leading-tight tracking-wider truncate w-full">${pull.name}</span>
+        </div>
+      </div>
+    `;
+    
+    strip.appendChild(container);
+    playSpinTick();
+    
+    // Animate Card Flip
+    setTimeout(() => {
+      container.classList.add('flipped');
+      
+      // Trigger dynamic rewards audio and SSR special visual burst effects
+      if (pull.rarity === 'ssr') {
+        playSSRWinFanfare();
+        // Shake screen
+        const modalContainer = document.getElementById('modal-container-panel');
+        modalContainer.classList.add('shake-active');
+        setTimeout(() => modalContainer.classList.remove('shake-active'), 500);
+        
+        // Show epic SSR overlay banner
+        document.getElementById('epic-ssr-item-name').innerText = pull.name;
+        document.getElementById('epic-ssr-banner').classList.remove('hidden');
+        
+        initSparkles('sparkle-canvas');
+      } else if (pull.rarity === 'sr') {
+        playSRWinSound();
+      } else {
+        playRewardSound();
+      }
+      
+      revealIndex++;
+      revealTimer = setTimeout(triggerNextCardReveal, 450);
+    }, 100);
+  }
+
+  function skipAnimation() {
+    clearTimeout(revealTimer);
+    stopSparkles();
+    playClickSound();
+    
+    const strip = document.getElementById('cards-animation-strip');
+    strip.innerHTML = '';
+    
+    let hasSsr = false;
+    currentSessionPulls.forEach(pull => {
+      const container = document.createElement('div');
+      container.className = "card-container w-28 h-40 relative flipped";
+      
+      let glowBorder = {
+        ssr: 'border-[#E5A93B] shadow-glow-gold bg-amber-950/20',
+        sr: 'border-[#00F299] shadow-glow-green bg-emerald-950/20',
+        r: 'border-[#06B6D4] shadow-glow-blue bg-cyan-950/20',
+        n: 'border-slate-700 bg-slate-950/40'
+      }[pull.rarity];
+
+      let textColor = {
+        ssr: 'text-cabal-ssr glow-gold',
+        sr: 'text-cabal-sr glow-green',
+        r: 'text-cabal-r glow-blue',
+        n: 'text-slate-400'
+      }[pull.rarity];
+      
+      if (pull.rarity === 'ssr') hasSsr = true;
+      
+      container.innerHTML = `
+        <div class="card-inner w-full h-full absolute transition-all duration-700">
+          <div class="card-front absolute inset-0 bg-[#070A14] cyber-deck-card border ${glowBorder} flex flex-col items-center justify-between text-center p-2.5 rounded-xl">
+            <span class="text-[8px] font-cyber font-bold uppercase tracking-wider ${textColor}">${pull.rarity}</span>
+            ${getItemSVG(pull.rarity, pull.name)}
+            <span class="text-[9px] font-bold text-slate-200 uppercase leading-tight tracking-wider truncate w-full">${pull.name}</span>
+          </div>
+        </div>
+      `;
+      strip.appendChild(container);
+    });
+    
+    // Hide overlay banner
+    document.getElementById('epic-ssr-banner').classList.add('hidden');
+    
+    if (hasSsr) {
+      playSSRWinFanfare();
+      initSparkles('sparkle-canvas');
+    } else {
+      playRewardSound();
+    }
+    
+    const closeBtn = document.getElementById('modal-close-btn');
+    closeBtn.disabled = false;
+    closeBtn.innerText = state.currentLang === 'th' ? "ยืนยันผลการสุ่ม" : "CONFIRM RESULTS";
+    closeBtn.className = "btn-cabal-green text-white py-1.5 px-6 rounded-lg font-cyber transition shadow-glow-green cursor-pointer";
+    revealIndex = currentSessionPulls.length;
+  }
+
+  function closeEpicBanner() {
+    playClickSound();
+    document.getElementById('epic-ssr-banner').classList.add('hidden');
+    stopSparkles();
+    triggerNextCardReveal();
+  }
+
+  function closeRollModal() {
+    playClickSound();
+    stopSparkles();
+    document.getElementById('roll-modal').classList.add('hidden');
+    document.getElementById('roll-modal').classList.remove('flex');
+  }
+
+  // ----------------------------------------------------
+  // BULK REVEAL DIALOG PANEL (> 10 ROLLS)
+  // ----------------------------------------------------
+  function showBulkResults(pulls, cost) {
+    playSSRWinFanfare();
+    
+    const modal = document.getElementById('bulk-result-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    
+    // Count stats in bulk
+    const ssr = pulls.filter(p => p.rarity === 'ssr').length;
+    const sr = pulls.filter(p => p.rarity === 'sr').length;
+    const r = pulls.filter(p => p.rarity === 'r').length;
+    const n = pulls.filter(p => p.rarity === 'n').length;
+    
+    document.getElementById('bulk-ssr-count').innerText = ssr;
+    document.getElementById('bulk-sr-count').innerText = sr;
+    document.getElementById('bulk-r-count').innerText = r;
+    document.getElementById('bulk-n-count').innerText = n;
+    
+    document.getElementById('bulk-total-rolls').innerText = pulls.length;
+    document.getElementById('bulk-total-cost').innerText = cost;
+    
+    const grid = document.getElementById('bulk-items-list-grid');
+    grid.innerHTML = '';
+    
+    // Sort draws by Rarity to make report highly readable
+    const sortedPulls = [...pulls].sort((a, b) => {
+      const rank = { ssr: 4, sr: 3, r: 2, n: 1 };
+      return rank[b.rarity] - rank[a.rarity];
+    });
+    
+    sortedPulls.forEach(pull => {
+      let glowBorder = {
+        ssr: 'border-[#E5A93B]/60 shadow-glow-gold bg-amber-950/15',
+        sr: 'border-[#00F299]/60 shadow-glow-green bg-emerald-950/15',
+        r: 'border-[#06B6D4]/60 shadow-glow-blue bg-cyan-950/15',
+        n: 'border-slate-800 bg-[#070A14]'
+      }[pull.rarity];
+
+      let textColor = {
+        ssr: 'text-cabal-ssr font-bold',
+        sr: 'text-cabal-sr font-bold',
+        r: 'text-cabal-r font-bold',
+        n: 'text-slate-400'
+      }[pull.rarity];
+      
+      grid.innerHTML += `
+        <div class="cyber-deck-card border ${glowBorder} p-3 flex flex-col items-center justify-between text-center rounded-xl transition hover:-translate-y-1">
+          <span class="text-[8px] font-cyber tracking-widest uppercase ${textColor}">${pull.rarity}</span>
+          <div class="my-2.5">${getItemSVG(pull.rarity, pull.name)}</div>
+          <span class="text-[9px] font-bold text-slate-200 uppercase leading-snug w-full truncate">${pull.name}</span>
+          <span class="text-[7px] text-slate-500 font-cyber mt-1 uppercase">PULL #${pull.pullIndex}</span>
+        </div>
+      `;
+    });
+    
+    if (ssr > 0) {
+      initSparkles('bulk-sparkle-canvas');
+      const container = document.getElementById('bulk-modal-container');
+      container.classList.add('shake-active');
+      setTimeout(() => container.classList.remove('shake-active'), 450);
+    } else {
+      stopSparkles();
+    }
+  }
+
+  function closeBulkModal() {
+    playClickSound();
+    stopSparkles();
+    document.getElementById('bulk-result-modal').classList.add('hidden');
+    document.getElementById('bulk-result-modal').classList.remove('flex');
+  }
+
+  // ----------------------------------------------------
+  // DISPLAY DASHBOARD RESULTS
+  // ----------------------------------------------------
+  function finishAndDisplayResults(pulls, cost) {
+    document.getElementById('results-display-card').classList.remove('hidden');
+    
+    // Update simple dials
+    document.getElementById('res-total-rolls').innerText = pulls.length;
+    document.getElementById('res-total-cost').innerHTML = cost + ` <span class="text-[10px] text-slate-500 font-tech uppercase">Gem</span>`;
+    
+    const ssrCount = pulls.filter(p => p.rarity === 'ssr').length;
+    document.getElementById('res-ssr-pulled').innerText = ssrCount;
+    
+    // Update Target rates configs
+    const targetSsr = parseFloat(document.getElementById('rate-ssr').value);
+    const targetSr = parseFloat(document.getElementById('rate-sr').value);
+    const targetR = parseFloat(document.getElementById('rate-r').value);
+    const targetN = parseFloat(document.getElementById('rate-n').value);
+    
+    document.getElementById('trg-ssr').innerText = targetSsr.toFixed(2) + "%";
+    document.getElementById('trg-sr').innerText = targetSr.toFixed(2) + "%";
+    document.getElementById('trg-r').innerText = targetR.toFixed(2) + "%";
+    document.getElementById('trg-n').innerText = targetN.toFixed(2) + "%";
+    
+    // Calculate actual draw counts
+    const ssr = pulls.filter(p => p.rarity === 'ssr').length;
+    const sr = pulls.filter(p => p.rarity === 'sr').length;
+    const r = pulls.filter(p => p.rarity === 'r').length;
+    const n = pulls.filter(p => p.rarity === 'n').length;
+    
+    const ssrAct = (ssr / pulls.length) * 100;
+    const srAct = (sr / pulls.length) * 100;
+    const rAct = (r / pulls.length) * 100;
+    const nAct = (n / pulls.length) * 100;
+    
+
+    // Calculate most common rarity
+    const counts = { ssr, sr, r, n };
+    let maxRarity = '-';
+    let maxVal = -1;
+    for (const key in counts) {
+      if (counts[key] > maxVal && counts[key] > 0) {
+        maxVal = counts[key];
+        maxRarity = key;
+      }
+    }
+    const mcEl = document.getElementById('res-most-common');
+    if (maxRarity === '-') {
+      mcEl.innerText = '-';
+      mcEl.className = "font-cyber text-xl font-bold text-slate-400";
+    } else {
+      mcEl.innerText = maxRarity.toUpperCase();
+      let colorClass = {
+        ssr: 'text-[#E5A93B] glow-gold',
+        sr: 'text-[#00F299] glow-green',
+        r: 'text-[#06B6D4] glow-blue',
+        n: 'text-slate-400'
+      }[maxRarity];
+      mcEl.className = `font-cyber text-xl font-bold ${colorClass} uppercase`;
+    }
+
+    document.getElementById('act-ssr').innerText = ssrAct.toFixed(2) + "%";
+    document.getElementById('act-sr').innerText = srAct.toFixed(2) + "%";
+    document.getElementById('act-r').innerText = rAct.toFixed(2) + "%";
+    document.getElementById('act-n').innerText = nAct.toFixed(2) + "%";
+    
+    document.getElementById('cnt-ssr').innerText = ssr;
+    document.getElementById('cnt-sr').innerText = sr;
+    document.getElementById('cnt-r').innerText = r;
+    document.getElementById('cnt-n').innerText = n;
+    
+    // Set widths of beautiful CI progress bars
+    document.getElementById('bar-ssr').style.width = `${Math.min(100, ssrAct * 5)}%`;
+    document.getElementById('bar-sr').style.width = `${Math.min(100, srAct * 2.5)}%`;
+    document.getElementById('bar-r').style.width = `${rAct}%`;
+    document.getElementById('bar-n').style.width = `${nAct}%`;
+    
+    // Update live log list inside statistics dashboard
+    const logList = document.getElementById('item-pulled-list');
+    logList.innerHTML = '';
+    
+    const recentPulls = [...pulls].reverse().slice(0, 15);
+    recentPulls.forEach(pull => {
+      let iconColor = {
+        ssr: '#E5A93B',
+        sr: '#00F299',
+        r: '#06B6D4',
+        n: '#64748B'
+      }[pull.rarity];
+      
+      const badgeStyle = {
+        ssr: 'text-[#E5A93B] shadow-glow-gold',
+        sr: 'text-[#00F299] shadow-glow-green',
+        r: 'text-[#06B6D4]',
+        n: 'text-slate-400'
+      }[pull.rarity];
+      
+      const prefix = state.currentLang === 'th' ? "ได้รับ" : "Pulled";
+      logList.innerHTML += `
+        <div class="bg-cabal-card border border-cabal-border/50 rounded-lg p-2.5 flex justify-between items-center">
+          <span class="flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${iconColor}"></span>
+            <span class="text-[11px]">${prefix} ${pull.name}</span>
+          </span>
+          <span class="text-[9px] uppercase font-cyber font-bold ${badgeStyle}">${pull.rarity}</span>
+        </div>
+      `;
+    });
+    
+    // Refresh history UI
+    renderHistory();
+    
+    // Update Pity counters if enabled
+    if (state.pityEnabled) {
+      document.getElementById('current-pity-counter').innerText = state.pityCounter;
+    }
+  }
+
+  // ----------------------------------------------------
+  // ADVANCED TACTICAL MONTE CARLO ANLYZER ENGINE
+  // ----------------------------------------------------
+  function runMonteCarlo() {
+    playClickSound();
+    
+    const budget = parseFloat(document.getElementById('mc-budget').value) || 3000;
+    const price = parseFloat(document.getElementById('mc-price').value) || 30;
+    const simRuns = parseInt(document.getElementById('mc-simulations').value) || 1000;
+    
+    if (budget <= 0) {
+      alert(state.currentLang === 'th' ? "งบประมาณเติมเงินต้องมากกว่า 0!" : "Budget must be greater than 0!");
+      return;
+    }
+    if (price <= 0) {
+      alert(state.currentLang === 'th' ? "ราคาต่อการสุ่ม 1 ครั้งต้องมากกว่า 0!" : "Cost per pull must be greater than 0!");
+      return;
+    }
+    if (simRuns <= 0) {
+      alert(TRANSLATIONS[state.currentLang].errSimCount || "Please enter simulation count greater than 0.");
+      return;
+    }
+    if (simRuns > 20000) {
+      alert(state.currentLang === 'th' ? "จำกัดรอบจำลองสูงสุดไม่เกิน 20,000 ครั้งเพื่อความปลอดภัยของเบราว์เซอร์!" : "Maximum simulations limited to 20,000 to prevent browser crash!");
+      return;
+    }
+    if (budget < price) {
+      alert(TRANSLATIONS[state.currentLang].errBudget || "Budget cannot be lower than single pull price!");
+      return;
+    }
+    if (state.freeRollEnabled) {
+      const paidReq = parseInt(document.getElementById('free-roll-paid').value) || 10;
+      const freeGive = parseInt(document.getElementById('free-roll-free').value) || 1;
+      if (paidReq <= 0 || freeGive <= 0) {
+        alert(state.currentLang === 'th' ? "ค่าสิทธิ์สุ่มฟรีสะสม (Paid/Free) ต้องมากกว่า 0!" : "Free roll rule parameters must be greater than 0!");
+        return;
+      }
+    }
+    if (state.pityEnabled) {
+      const pityLimitInput = parseInt(document.getElementById('pity-limit').value) || 80;
+      if (pityLimitInput <= 0) {
+        alert(state.currentLang === 'th' ? "จำนวนรอบการันตี Pity ต้องมากกว่า 0 ครั้ง!" : "Pity guarantee limit must be greater than 0!");
+        return;
+      }
+      state.pityLimit = pityLimitInput;
+    }
+    
+    const rateSsr = parseFloat(document.getElementById('rate-ssr').value);
+    const rateSr = parseFloat(document.getElementById('rate-sr').value);
+    const rateR = parseFloat(document.getElementById('rate-r').value);
+    
+    const paidRolls = Math.floor(budget / price);
+    let freeRolls = 0;
+    if (state.freeRollEnabled) {
+      const paidReq = parseInt(document.getElementById('free-roll-paid').value) || 10;
+      const freeGive = parseInt(document.getElementById('free-roll-free').value) || 1;
+      freeRolls = Math.floor(paidRolls / paidReq) * freeGive;
+    }
+    
+    const totalRollsPerRun = paidRolls + freeRolls;
+    state.pityLimit = parseInt(document.getElementById('pity-limit').value) || 80;
+    
+    let successRuns = 0;
+    let totalSsrCount = 0;
+    let bestRun = 0;
+    let worstRun = Infinity;
+    
+    const logData = [];
+    
+    // Monte Carlo Simulating iteration loop
+    for (let run = 1; run <= simRuns; run++) {
+      let ssrDrawn = 0;
+      let srDrawn = 0;
+      let rDrawn = 0;
+      let nDrawn = 0;
+      let pityCount = 0;
+      
+      for (let pull = 0; pull < totalRollsPerRun; pull++) {
+        let rarity = 'n';
+        
+        if (state.pityEnabled && (pityCount + 1 >= state.pityLimit)) {
+          rarity = 'ssr';
+        } else {
+          const roll = Math.random() * 100;
+          if (roll <= rateSsr) {
+            rarity = 'ssr';
+          } else if (roll <= rateSsr + rateSr) {
+            rarity = 'sr';
+          } else if (roll <= rateSsr + rateSr + rateR) {
+            rarity = 'r';
+          } else {
+            rarity = 'n';
+          }
+        }
+        
+        if (rarity === 'ssr') {
+          ssrDrawn++;
+          pityCount = 0;
+        } else {
+          pityCount++;
+        }
+        
+        if (rarity === 'sr') srDrawn++;
+        else if (rarity === 'r') rDrawn++;
+        else if (rarity === 'n') nDrawn++;
+      }
+      
+      if (ssrDrawn >= 1) successRuns++;
+      totalSsrCount += ssrDrawn;
+      if (ssrDrawn > bestRun) bestRun = ssrDrawn;
+      if (ssrDrawn < worstRun) worstRun = ssrDrawn;
+      
+      logData.push({
+        runId: run,
+        paid: paidRolls,
+        free: freeRolls,
+        total: totalRollsPerRun,
+        ssr: ssrDrawn,
+        sr: srDrawn,
+        r: rDrawn,
+        n: nDrawn,
+        success: ssrDrawn >= 1 ? "SUCCESS" : "SALT"
+      });
+    }
+    
+    mcHasRun = true;
+    latestMCData = logData;
+    
+    // Calculate final metrics
+    const ssrSuccessChance = (successRuns / simRuns) * 100;
+    const saltChance = 100 - ssrSuccessChance;
+    const avgSsr = totalSsrCount / simRuns;
+    
+    // Update Advanced Dials in HUD
+    document.getElementById('mc-res-paid').innerText = paidRolls;
+    document.getElementById('mc-res-free').innerText = freeRolls;
+    document.getElementById('mc-res-total').innerText = totalRollsPerRun;
+    document.getElementById('mc-res-sims').innerText = simRuns;
+    
+    document.getElementById('mc-chance-ssr').innerText = ssrSuccessChance.toFixed(2) + "%";
+    document.getElementById('mc-chance-salt').innerText = saltChance.toFixed(2) + "%";
+    
+    document.getElementById('mc-stat-avg').innerHTML = avgSsr.toFixed(2) + " " + (state.currentLang === 'th' ? "ชิ้น" : "Units");
+    document.getElementById('mc-stat-best').innerText = bestRun + " SSR";
+    document.getElementById('mc-stat-worst').innerText = (worstRun === Infinity ? 0 : worstRun) + " SSR";
+    
+    // AI Forecast HUD analysis engine
+    const forecastBox = document.getElementById('mc-insight-text');
+    let forecastText = "";
+    
+    if (state.currentLang === 'th') {
+      forecastText = `<b>การวิเคราะห์สถิติวิถีรบก้าวหน้า (งบเติม: ${budget} THB / สุ่มรวม: ${totalRollsPerRun} ครั้ง)</b><br/>`;
+      if (ssrSuccessChance >= 85) {
+        forecastText += `🌟 <span class="text-emerald-400 font-bold">ยุทธศาสตร์ความคุ้มค่าระดับสูง:</span> โอกาสได้รับไอเทมระดับ SSR อย่างน้อย 1 ชิ้น สูงถึง <b>${ssrSuccessChance.toFixed(2)}%</b> ซึ่งถือว่าคุ้มค่าเป็นพิเศษในการระเบิดประจุครั้งนี้! แนะนำให้ลุยศึกทันทีเพื่อยึดครอง Mithril Blade และ Perfect Cores!`;
+      } else if (ssrSuccessChance >= 50) {
+        forecastText += `⚡ <span class="text-amber-400 font-bold">สถิติรอบคอบระดับปานกลาง:</span> อัตราได้ของระดับตำนานอยู่ที่ <b>${ssrSuccessChance.toFixed(2)}%</b> และคุณมีสิทธิ์เกลือสูงถึง <b>${saltChance.toFixed(2)}%</b> หากงบประจุกระชั้นชิดแนะนำเปิดกฎการันตี Pity เสมอเพื่อปกป้องสิทธิ์ผู้เล่น หรือสะสมแต้มเพิ่มเพื่อลดความเค็มลง!`;
+      } else {
+        forecastText += `💀 <span class="text-rose-500 font-bold">คำเตือนวิกฤตเกลือแห้งแล้ง:</span> โอกาสที่จะได้ SSR มีเพียง <b>${ssrSuccessChance.toFixed(2)}%</b> ในขณะที่เรตเกลือสนิทสูงพุ่งยอดถึง <b>${saltChance.toFixed(2)}%</b>! แนะนำให้หลีกเลี่ยงหากไม่มีระบบการันตี Pity ทำงาน หรือสะสมแต้มศึกเพิ่มขึ้นอีก!`;
+      }
+    } else {
+      forecastText = `<b>AI Tactical Advise (Budget: ${budget} THB / Total Rolls: ${totalRollsPerRun})</b><br/>`;
+      if (ssrSuccessChance >= 85) {
+        forecastText += `🌟 <span class="text-emerald-400 font-bold">Excellent Investment Strategy:</span> Probability of procuring at least 1 SSR is a stellar <b>${ssrSuccessChance.toFixed(2)}%</b>. Recommended to proceed with core transmutation immediately! Procure those Mithril blades!`;
+      } else if (ssrSuccessChance >= 50) {
+        forecastText += `⚡ <span class="text-amber-400 font-bold">Moderate Tactical Risk:</span> Drop chance stands at <b>${ssrSuccessChance.toFixed(2)}%</b>, with salt rate reaching <b>${saltChance.toFixed(2)}%</b>. Strongly recommend enabling the Pity System to secure guarantees and shield budget.`;
+      } else {
+        forecastText += `💀 <span class="text-rose-500 font-bold">Critical Salt Warning:</span> Success probability is only <b>${ssrSuccessChance.toFixed(2)}%</b>. Unlucky salt rates dominates at <b>${saltChance.toFixed(2)}%</b>. Do not proceed unless Hard Pity limit is closely reached.`;
+      }
+    }
+    forecastBox.innerHTML = forecastText;
+    
+    // Save to logs
+    state.sessionCounter++;
+    const newSession = {
+      id: state.sessionCounter,
+      mode: state.currentLang === 'th' ? "วิเคราะห์ Monte Carlo" : "Monte Carlo Analyzer",
+      rolls: totalRollsPerRun,
+      cost: budget + " THB",
+      summary: `SSR Success: ${ssrSuccessChance.toFixed(1)}% | Salt: ${saltChance.toFixed(1)}%`,
+      precision: "100.00%",
+      audit: "PASSED"
+    };
+    state.history.unshift(newSession);
+    state.historyPage = 1; // Auto reset to page 1 to see latest results
+    renderHistory();
+    
+    // Reveal results panel
+    document.getElementById('results-display-card').classList.remove('hidden');
+    saveStateToLocalStorage();
+  }
+
+  // ----------------------------------------------------
+  // DOUBLE PORTAL CSV EXPORT ENGINE
+  // ----------------------------------------------------
+  function exportLatestPullsCSV() {
+    playClickSound();
+    if (state.latestPulls.length === 0) return;
+    
+    let csvContent = "data:text/csv;charset=utf-8,";
+    csvContent += "Session Index,Item Name,Item Grade,Roll Sequence No\n";
+    
+    state.latestPulls.forEach((pull, index) => {
+      csvContent += `${index+1},"${pull.name}",${pull.rarity.toUpperCase()},${pull.pullIndex}\n`;
+    });
+    
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `Cabal_Gacha_AuditReport_Pulls_${Date.now()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  function exportPlayerPOVSummaryCSV() {
+    playClickSound();
+    if (!latestMCData || latestMCData.length === 0) return;
+    
+    let csvContent = "data:text/csv;charset=utf-8,";
+    csvContent += "Run ID,Paid Pulls,Free Pulls,Total Pulls,SSR Count,SR Count,Rare Count,Common Count,Status Outcome\n";
+    
+    latestMCData.forEach(row => {
+      csvContent += `${row.runId},${row.paid},${row.free},${row.total},${row.ssr},${row.sr},${row.r},${row.n},${row.success}\n`;
+    });
+    
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `Cabal_Gacha_MonteCarlo_Report_${Date.now()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  // ----------------------------------------------------
+  // LOGS HISTORICAL SUMMARY RENDER
+  // ----------------------------------------------------
+  function renderHistory() {
+    const tbody = document.getElementById('history-table-body');
+    tbody.innerHTML = '';
+    
+    const totalCount = state.history.length;
+    const totalPages = Math.ceil(totalCount / state.historyPageSize) || 1;
+    
+    // Bound check
+    state.historyPage = Math.max(1, Math.min(state.historyPage, totalPages));
+    
+    if (totalCount === 0) {
+      const emptyText = TRANSLATIONS[state.currentLang].histEmpty || "No records in history.";
+      tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500 font-tech uppercase">${emptyText}</td></tr>`;
+      
+      // Update pagination HUD elements
+      document.getElementById('hist-total-count').innerText = 0;
+      document.getElementById('hist-current-page').innerText = 1;
+      document.getElementById('hist-total-pages').innerText = 1;
+      document.getElementById('hist-prev-btn').disabled = true;
+      document.getElementById('hist-next-btn').disabled = true;
+      return;
+    }
+    
+    // Slice only the active page items
+    const start = (state.historyPage - 1) * state.historyPageSize;
+    const end = start + state.historyPageSize;
+    const pageItems = state.history.slice(start, end);
+    
+    pageItems.forEach(session => {
+      tbody.innerHTML += `
+        <tr class="hover:bg-[#070A14]/40 transition text-slate-300">
+          <td class="py-3 px-4 font-cyber text-slate-400">#${session.id.toString().padStart(3, '0')}</td>
+          <td class="py-3 px-4 font-bold text-slate-200">${session.mode}</td>
+          <td class="py-3 px-4 font-cyber">${session.rolls}</td>
+          <td class="py-3 px-4 font-cyber text-[#E5A93B]">${session.cost}</td>
+          <td class="py-3 px-4 font-medium text-slate-400 text-xs">${session.summary}</td>
+          <td class="py-3 px-4 font-cyber text-emerald-400">${session.precision}</td>
+          <td class="py-3 px-4 text-center">
+            <span class="px-2.5 py-1 rounded bg-[#034b32]/40 border border-emerald-500/20 text-emerald-400 text-[10px] font-cyber font-bold uppercase tracking-wider">${session.audit}</span>
+          </td>
+        </tr>
+      `;
+    });
+    
+    // Update pagination HUD elements
+    document.getElementById('hist-total-count').innerText = totalCount;
+    document.getElementById('hist-current-page').innerText = state.historyPage;
+    document.getElementById('hist-total-pages').innerText = totalPages;
+    
+    document.getElementById('hist-prev-btn').disabled = (state.historyPage === 1);
+    document.getElementById('hist-next-btn').disabled = (state.historyPage === totalPages);
+  }
+
+  function clearHistory() {
+    playClickSound();
+    state.history = [];
+    state.sessionCounter = 0;
+    state.historyPage = 1;
+    renderHistory();
+    saveStateToLocalStorage();
+  }
+
+  // Pagination navigation triggers
+  function prevHistoryPage() {
+    if (state.historyPage > 1) {
+      playClickSound();
+      state.historyPage--;
+      renderHistory();
+    }
+  }
+
+  function nextHistoryPage() {
+    const totalPages = Math.ceil(state.history.length / state.historyPageSize) || 1;
+    if (state.historyPage < totalPages) {
+      playClickSound();
+      state.historyPage++;
+      renderHistory();
+    }
+  }
+
+  // ----------------------------------------------------
+  // LOCALIZATION DICTIONARY (Thai & English Translation Suite)
+  // ----------------------------------------------------
+  const TRANSLATIONS = {
+    th: {
+      title: "CABAL",
+      subtitle: "ระบบจำลองการสุ่มผลึกและสถิติวิเคราะห์ฝั่งผู้เล่น",
+      systemStatus: "ระบบอนิเมชันเปิดใช้งาน",
+      audioOn: "เปิดเสียง",
+      audioOff: "ปิดเสียง",
+      rateTitle: "01 | ตั้งค่าอัตราดรอป",
+      ratesLabel: "ระบบอัตราสุ่ม",
+      rateSum: "เรตรวมทั้งหมด (TOTAL SUM):",
+      poolTitle: "02 | จัดการคลังไอเทม",
+      presetBtn: "โหลดไอเทมตั้งต้น",
+      addNameLbl: "ชื่อไอเทม/ตัวละคร",
+      addRarityLbl: "เกรด (Rarity)",
+      addPlaceholder: "ป้อนชื่อไอเทม...",
+      registryLbl: "ชื่อไอเทมในคลัง",
+      rarityLbl: "ระดับความหายาก",
+      actionsLbl: "จัดการ",
+      emptyPool: "คลังว่างเปล่า! กรุณากด + เพิ่มไอเทม หรือ โหลด Preset ด้านบน",
+      totalPool: "รวมไอเทมในคลัง:",
+      simTab: "สุ่มจำลองผลึกดรอป",
+      mcTab: "วิเคราะห์ Monte Carlo",
+      rollCount: "จำนวนครั้งที่สุ่ม",
+      rollsUnit: "Rolls",
+      rollPrice: "ราคาต่อครั้ง (GEM)",
+      gemUnit: "Gem",
+      pityRules: "กฎการันตี Pity",
+      pityLimitText: "การันตีที่:",
+      pityTimes: "ครั้ง",
+      pityActive: "เปิดระบบการันตี Pity: อัตราออก SSR สูงขึ้นเมื่อรอบสุ่มใกล้ครบรอบจำกัด",
+      pityAccumulated: "สะสมแล้ว:",
+      executeBtn: "เริ่มสุ่มจำลองผลึกประจุ",
+      budgetLabel: "งบประมาณเติมเงินสะสม (BUDGET)",
+      thbUnit: "THB",
+      priceLabel: "ราคาต่อการสุ่ม 1 ครั้ง (COST)",
+      mcSimRuns: "จำนวนจำลองซ้ำรอบรบ (MONTE CARLO RUNS)",
+      runsUnit: "Runs",
+      freeRollLabel: "สิทธิ์สุ่มฟรีสะสม",
+      buyText: "สุ่ม Paid ครบ",
+      freeText: "ฟรี",
+      timesText: "ครั้ง",
+      simulateBtn: "จำลองสถิติความน่าจะเป็น",
+      reportCenter: "ศูนย์ประมวลสถิติผลลัพธ์",
+      exportCsv: "ส่งออกรายงาน CSV",
+      rollsTotal: "สุ่มสะสมทั้งหมด",
+      costTotal: "ยอดรวมค่าใช้จ่าย",
+      ssrPulled: "ได้รับไอเทมตำนาน",
+      mostCommonRarity: "เกรดที่ออกมากที่สุด",
+      chartTitle: "เปรียบเทียบอัตราสุ่มเป้าหมายกับอัตราสุ่มที่ได้จริง",
+      targetLbl: "เป้าหมาย:",
+      actualLbl: "สุ่มจริง:",
+      pulledItemsTitle: "รายการบันทึกสารประกอบไอเทมที่ได้รับล่าสุด",
+      mcPaidRolls: "PAID ROLLS",
+      mcFreeRolls: "FREE ROLLS",
+      mcTotalRolls: "TOTAL ROLLS",
+      mcSimRunsLabel: "SIMULATED RUNS",
+      ssrChanceTitle: "โอกาสที่จะได้ SSR อย่างน้อย 1 ชิ้น",
+      ssrChanceDesc: "โอกาสความน่าจะเป็นที่จะได้ไอเทมระดับ SSR ในงบประมาณ",
+      saltChanceTitle: "โอกาสเกลือแห้งสนิท (0 SSR)",
+      saltChanceDesc: "โอกาสล้มเหลวโดยไม่ได้รับไอเทม SSR เลยแม้แต่ชิ้นเดียว",
+      advancedStatsTitle: "ข้อมูลจำแนกสถิติขั้นก้าวหน้า",
+      avgDrop: "ค่าเฉลี่ยดร็อป (AVG)",
+      bestRun: "โชคดีสุด (BEST RUN)",
+      worstRun: "แห้วสุด (WORST RUN)",
+      aiInsightTitle: "AI วิเคราะห์วิถีรบก้าวหน้า",
+      mcInsightPlaceholder: "กรุณากดรันระบบ Monte Carlo เพื่อวิเคราะห์ความคุ้มค่าและแนวทางจัดสรรงบศึก...",
+      exportMcCsv: "ดาวน์โหลดรายงานสถิติ Monte Carlo CSV",
+      historyTitle: "03 | บันทึกประวัติสุ่มจำลองระบบย้อนหลัง",
+      historyDesc: "บันทึกประวัติรวบรวมข้อมูลสุ่มจำลองระบบย้อนหลังทั้งหมด",
+      histTotalRows: "รายการทั้งหมด:",
+      pageText: "หน้า",
+      clearHistoryBtn: "ล้างทำความสะอาดประวัติทั้งหมด",
+      histSession: "Session No.",
+      histMode: "โหมดการจำลอง",
+      histRolls: "ยอดสุ่มสะสม",
+      histCost: "ค่าใช้จ่าย/งบศึก",
+      histSummary: "ผลลัพธ์เกรดไอเทมที่ได้รับ",
+      histPrecision: "ความเที่ยงตรงสถิติ",
+      histAudit: "สถานะออดิท",
+      histEmpty: "ไม่มีประวัติการจำลองในระบบในขณะนี้ เริ่มสุ่มดรอปเพื่อเปิดบันทึก HUD...",
+      arenaTitle: "HUD GACHA CORE TRANSMUTATION ARENA",
+      skipAnimBtn: "ข้ามอนิเมชัน",
+      legendaryUnlocked: "ค้นพบไอเทมระดับตำนาน",
+      epicUnlockedDesc: "ระบบตรวจพบชิ้นส่วนระดับตำนาน Nevareth Core เกรดสูงสุด!",
+      proceedPullBtn: "ยืนยันผลการสุ่ม",
+      confirmResultsBtn: "ยืนยันผลการสุ่ม",
+      bulkTitle: "HUD TRANSMUTATION REPORT: BULK EXTRACTION",
+      closeHudBtn: "ปิดหน้าต่าง",
+      bulkTotalRolls: "ยอดรวมการสุ่ม:",
+      bulkTotalCost: "ค่าใช้จ่ายทั้งหมด:",
+      downloadReportCsv: "ดาวน์โหลดรายงาน (.CSV)",
+      dismissHudBtn: "ยืนยันและปิดหน้าต่าง",
+      errRatesSum: "อัตราเรตรวมกันทั้งหมดจะต้องมีค่าเท่ากับ 100.00% เสมอ (ขณะนี้รวมได้ ",
+      errNegative: "ห้ามกรอกข้อมูลเรตสุ่มที่มีค่าติดลบ (<0) เด็ดขาด",
+      errNoSsr: "อัตรา SSR > 0% แต่ไม่มีไอเทมระดับ SSR ในคลังเลย กรุณาเพิ่มอย่างน้อย 1 ชิ้น",
+      errNoSr: "อัตรา SR > 0% แต่ไม่มีไอเทมระดับ SR ในคลังเลย กรุณาเพิ่มอย่างน้อย 1 ชิ้น",
+      errNoR: "อัตรา Rare > 0% แต่ไม่มีไอเทมระดับ R ในคลังเลย กรุณาเพิ่มอย่างน้อย 1 ชิ้น",
+      errNoN: "อัตรา Common > 0% แต่ไม่มีไอเทมระดับ N ในคลังเลย กรุณาเพิ่มอย่างน้อย 1 ชิ้น",
+      errBudget: "งบประมาณจะต้องไม่ต่ำกว่าราคาค่าสุ่ม 1 ครั้ง",
+      errSimCount: "กรุณาระบุจำนวนจำลองให้มีค่ามากกว่า 0 ครั้ง",
+      pityGuaranteeActive: "ระบบการันตี Pity ทำงาน: SSR เรตจะพุ่งขึ้นสูงสุดที่ครั้งที่เลือก",
+      scanStats: "สแกนผลึกประจุสถิติ...",
+      confirmResultsBtn: "ยืนยันผลการสุ่ม"
+    },
+    en: {
+      title: "COMBOCABAL",
+      subtitle: "Gacha Transmutation Core & Statistics HUD Portal",
+      systemStatus: "Animations Active",
+      audioOn: "AUDIO ON",
+      audioOff: "AUDIO OFF",
+      rateTitle: "01 | CONFIG DROP RATES",
+      ratesLabel: "Drop Rates Setup",
+      rateSum: "TOTAL DROP RATE SUM:",
+      poolTitle: "02 | ITEM POOL REGISTRY",
+      presetBtn: "RESET DEFAULT PRESET",
+      addNameLbl: "Item Name",
+      addRarityLbl: "Rarity Grade",
+      addPlaceholder: "Enter item name...",
+      registryLbl: "Item Name in Pool",
+      rarityLbl: "Rarity Grade",
+      actionsLbl: "Actions",
+      emptyPool: "Pool is empty! Please click + to add items or load default presets",
+      totalPool: "Total Items in Pool:",
+      simTab: "SIMULATE CORE DRAW",
+      mcTab: "MONTE CARLO ANALYZER",
+      rollCount: "Pulls Count",
+      rollsUnit: "Rolls",
+      rollPrice: "Cost per pull (GEM)",
+      gemUnit: "Gem",
+      pityRules: "Pity Rules",
+      pityLimitText: "Guaranteed at:",
+      pityTimes: "Rolls",
+      pityActive: "Pity System Active: SSR rate increases to 100% when close to limit",
+      pityAccumulated: "Accumulated:",
+      executeBtn: "EXECUTE CORE TRANSMUTATION",
+      budgetLabel: "Total Budget (BUDGET)",
+      thbUnit: "THB",
+      priceLabel: "Cost per single pull (COST)",
+      mcSimRuns: "Simulated Iterations (MONTE CARLO RUNS)",
+      runsUnit: "Runs",
+      freeRollLabel: "Free Roll Setup",
+      buyText: "Paid Pulls",
+      freeText: "Free",
+      timesText: "Times",
+      simulateBtn: "SIMULATE TACTICAL PROBABILITY",
+      reportCenter: "STATISTICAL REPORT CENTER",
+      exportCsv: "EXPORT CSV REPORT",
+      rollsTotal: "Accumulated Rolls",
+      costTotal: "Total Cost Spend",
+      ssrPulled: "SSR Items Drawn",
+      mostCommonRarity: "Most Common Rarity",
+      chartTitle: "Target Probability vs Actual Draw Ratio",
+      targetLbl: "Target:",
+      actualLbl: "Actual:",
+      pulledItemsTitle: "Log of latest pulled cores",
+      mcPaidRolls: "PAID ROLLS",
+      mcFreeRolls: "FREE ROLLS",
+      mcTotalRolls: "TOTAL ROLLS",
+      mcSimRunsLabel: "SIMULATED RUNS",
+      ssrChanceTitle: "CHANCE TO GET AT LEAST 1 SSR",
+      ssrChanceDesc: "Estimated probability of pulling 1 or more SSR cores under budget",
+      saltChanceTitle: "SALT PROBABILITY (0 SSR)",
+      saltChanceDesc: "Chance of complete failure without any SSR drop",
+      advancedStatsTitle: "Advanced Statistical Analysis Metrics",
+      avgDrop: "AVG Drop",
+      bestRun: "BEST RUN",
+      worstRun: "WORST RUN",
+      aiInsightTitle: "AI Advanced Tactical Forecast HUD",
+      mcInsightPlaceholder: "Please click Monte Carlo Analysis to compile tactical forecast and advice...",
+      exportMcCsv: "DOWNLOAD MONTE CARLO CSV REPORT",
+      historyTitle: "03 | SIMULATION LOGS HISTORY",
+      historyDesc: "Chronological log of all simulation sessions",
+      histTotalRows: "Total Entries:",
+      pageText: "Page",
+      clearHistoryBtn: "CLEAR HISTORICAL LOGS",
+      histSession: "Session No.",
+      histMode: "Simulation Mode",
+      histRolls: "Total Rolls",
+      histCost: "Pulls Cost/Budget",
+      histSummary: "Loot Grade Distribution Result",
+      histPrecision: "Statistical Precision",
+      histAudit: "Audit Status",
+      histEmpty: "No history in records yet. Run simulations to log HUD session...",
+      arenaTitle: "HUD GACHA CORE TRANSMUTATION ARENA",
+      skipAnimBtn: "SKIP ANIMATION",
+      legendaryUnlocked: "LEGENDARY DROP TRANSMUTED",
+      epicUnlockedDesc: "System detected legendary high-grade Nevareth Transmutation core!",
+      proceedPullBtn: "PROCEED PULL",
+      confirmResultsBtn: "CONFIRM HUD RESULTS",
+      bulkTitle: "HUD TRANSMUTATION REPORT: BULK EXTRACTION",
+      closeHudBtn: "CLOSE HUD",
+      bulkTotalRolls: "Total Rolls:",
+      bulkTotalCost: "Total Expenses:",
+      downloadReportCsv: "DOWNLOAD REPORT (.CSV)",
+      dismissHudBtn: "DISMISS HUD",
+      errRatesSum: "Total drop rates must sum exactly to 100.00% (Current sum is ",
+      errNegative: "Negative drop rates (<0%) are strictly prohibited",
+      errNoSsr: "SSR drop rate > 0% but no SSR items exist in database. Add at least 1 SSR item.",
+      errNoSr: "SR drop rate > 0% but no SR items exist in database. Add at least 1 SR item.",
+      errNoR: "Rare drop rate > 0% but no Rare items exist in database. Add at least 1 Rare item.",
+      errNoN: "Common drop rate > 0% but no Common items exist in database. Add at least 1 Common item.",
+      errBudget: "Total budget cannot be lower than cost of a single pull.",
+      errSimCount: "Please enter simulation iteration runs count greater than 0.",
+      pityGuaranteeActive: "Pity rule enabled: SSR drop rate increases to maximum at target pull",
+      scanStats: "Scanning statistics...",
+      confirmResultsBtn: "Confirm Results"
+    }
+  };
+
+  // Language switcher function (NEW FEATURE)
+  function changeLanguage(lang) {
+    playClickSound();
+    state.currentLang = lang;
+    
+    const btnTh = document.getElementById('lang-btn-th');
+    const btnEn = document.getElementById('lang-btn-en');
+    
+    if (lang === 'th') {
+      btnTh.className = "px-2.5 py-1 text-[10px] font-cyber font-bold rounded text-[#00F299] bg-[#034b32]/50 border border-[#00F299]/30 transition";
+      btnEn.className = "px-2.5 py-1 text-[10px] font-cyber font-bold rounded text-slate-500 hover:text-slate-350 transition";
+      document.documentElement.lang = "th";
+    } else {
+      btnEn.className = "px-2.5 py-1 text-[10px] font-cyber font-bold rounded text-[#00F299] bg-[#034b32]/50 border border-[#00F299]/30 transition";
+      btnTh.className = "px-2.5 py-1 text-[10px] font-cyber font-bold rounded text-slate-500 hover:text-slate-350 transition";
+      document.documentElement.lang = "en";
+    }
+
+    // Translate all marked labels
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) {
+        el.innerHTML = TRANSLATIONS[lang][key];
+      }
+    });
+
+    // Translate inputs placeholder
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) {
+        el.setAttribute('placeholder', TRANSLATIONS[lang][key]);
+      }
+    });
+
+    // Refresh dynamic listings
+    renderItemPool();
+    if (state.latestPulls.length > 0) {
+      const price = parseFloat(document.getElementById('roll-price').value) || 0;
+      finishAndDisplayResults(state.latestPulls, (state.latestPulls.length * price));
+    }
+    if (mcHasRun && latestMCData) {
+      // Re-run forecast box update with new lang text
+      const budget = parseFloat(document.getElementById('mc-budget').value) || 3000;
+      const price = parseFloat(document.getElementById('mc-price').value) || 30;
+      const totalRolls = latestMCData[0].total;
+      const successRuns = latestMCData.filter(r => r.ssr >= 1).length;
+      const ssrSuccessChance = (successRuns / latestMCData.length) * 100;
+      const saltChance = 100 - ssrSuccessChance;
+      
+      const forecastBox = document.getElementById('mc-insight-text');
+      let forecastText = "";
+      if (lang === 'th') {
+        forecastText = `<b>การวิเคราะห์สถิติวิถีรบก้าวหน้า (งบเติม: ${budget} THB / สุ่มรวม: ${totalRolls} ครั้ง)</b><br/>`;
+        if (ssrSuccessChance >= 85) {
+          forecastText += `🌟 <span class="text-emerald-400 font-bold">ยุทธศาสตร์ความคุ้มค่าระดับสูง:</span> โอกาสได้รับไอเทมระดับ SSR อย่างน้อย 1 ชิ้น สูงถึง <b>${ssrSuccessChance.toFixed(2)}%</b> ซึ่งถือว่าคุ้มค่าเป็นพิเศษในการระเบิดประจุครั้งนี้! แนะนำให้ลุยศึกทันทีเพื่อยึดครอง Mithril Blade และ Perfect Cores!`;
+        } else if (ssrSuccessChance >= 50) {
+          forecastText += `⚡ <span class="text-amber-400 font-bold">สถิติรอบคอบระดับปานกลาง:</span> อัตราได้ของระดับตำนานอยู่ที่ <b>${ssrSuccessChance.toFixed(2)}%</b> และคุณมีสิทธิ์เกลือสูงถึง <b>${saltChance.toFixed(2)}%</b> หากงบประจุกระชั้นชิดแนะนำเปิดกฎการันตี Pity เสมอเพื่อปกป้องสิทธิ์ผู้เล่น หรือสะสมแต้มเพิ่มเพื่อลดความเค็มลง!`;
+        } else {
+          forecastText += `💀 <span class="text-rose-500 font-bold">คำเตือนวิกฤตเกลือแห้งแล้ง:</span> โอกาสที่จะได้ SSR มีเพียง <b>${ssrSuccessChance.toFixed(2)}%</b> ในขณะที่เรตเกลือสนิทสูงพุ่งยอดถึง <b>${saltChance.toFixed(2)}%</b>! แนะนำให้หลีกเลี่ยงหากไม่มีระบบการันตี Pity ทำงาน หรือสะสมแต้มศึกเพิ่มขึ้นอีก!`;
+        }
+      } else {
+        forecastText = `<b>AI Tactical Advise (Budget: ${budget} THB / Total Rolls: ${totalRolls})</b><br/>`;
+        if (ssrSuccessChance >= 85) {
+          forecastText += `🌟 <span class="text-emerald-400 font-bold">Excellent Investment Strategy:</span> Probability of procuring at least 1 SSR is a stellar <b>${ssrSuccessChance.toFixed(2)}%</b>. Recommended to proceed with core transmutation immediately! Procure those Mithril blades!`;
+        } else if (ssrSuccessChance >= 50) {
+          forecastText += `⚡ <span class="text-amber-400 font-bold">Moderate Tactical Risk:</span> Drop chance stands at <b>${ssrSuccessChance.toFixed(2)}%</b>, with salt rate reaching <b>${saltChance.toFixed(2)}%</b>. Strongly recommend enabling the Pity System to secure guarantees and shield budget.`;
+        } else {
+          forecastText += `💀 <span class="text-rose-500 font-bold">Critical Salt Warning:</span> Success probability is only <b>${ssrSuccessChance.toFixed(2)}%</b>. Unlucky salt rates dominates at <b>${saltChance.toFixed(2)}%</b>. Do not proceed unless Hard Pity limit is closely reached.`;
+        }
+      }
+      forecastBox.innerHTML = forecastText;
+    }
+    renderHistory();
+    saveStateToLocalStorage();
+  }
+
+  // ----------------------------------------------------
+  // 2D CANVAS GOLDFLAKES PARTICLE ENGINE
+  // ----------------------------------------------------
+  function initSparkles(canvasId) {
+    particleCanvas = document.getElementById(canvasId);
+    if (!particleCanvas) return;
+    particleCtx = particleCanvas.getContext('2d');
+    
+    particleCanvas.width = particleCanvas.parentElement.clientWidth;
+    particleCanvas.height = particleCanvas.parentElement.clientHeight;
+    
+    const particles = [];
+    const colors = ['#E5A93B', '#FFD700', '#FFA500', '#FFFFFF'];
+    
+    for (let i = 0; i < 70; i++) {
+      particles.push({
+        x: Math.random() * particleCanvas.width,
+        y: Math.random() * (particleCanvas.height * 0.4), // emit from top-middle
+        vx: (Math.random() - 0.5) * 3,
+        vy: Math.random() * 2 + 1,
+        radius: Math.random() * 2 + 0.8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: Math.random() * 0.9 + 0.1,
+        decay: Math.random() * 0.01 + 0.004
+      });
+    }
+    
+    function draw() {
+      if (!particleCanvas) return;
+      particleCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+      let active = false;
+      
+      particles.forEach(p => {
+        if (p.alpha > 0) {
+          active = true;
+          particleCtx.beginPath();
+          particleCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          particleCtx.fillStyle = p.color;
+          particleCtx.globalAlpha = p.alpha;
+          particleCtx.fill();
+          
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= p.decay;
+        }
+      });
+      
+      if (active) {
+        particleAnimId = requestAnimationFrame(draw);
+      }
+    }
+    
+    draw();
+  }
+
+  function stopSparkles() {
+    if (particleAnimId) {
+      cancelAnimationFrame(particleAnimId);
+      particleAnimId = null;
+    }
+  }
+
+  // ----------------------------------------------------
+  // BOOTSTRAP INITIALIZER ON PAGE LOAD
+  // ----------------------------------------------------
+  window.addEventListener('DOMContentLoaded', () => {
+    const loaded = loadStateFromLocalStorage();
+    if (!loaded) {
+      state.currentLang = 'th';
+      loadPreset('weapon');
+    } else {
+      renderItemPool();
+      validateAndRecalculateRates();
+      renderHistory();
+      if (state.latestPulls.length > 0) {
+        const price = parseFloat(document.getElementById('roll-price').value) || 0;
+        finishAndDisplayResults(state.latestPulls, (state.latestPulls.length * price));
+      }
+    }
+    // Apply layout UI toggles based on loaded state
+    if (state.pityEnabled) {
+      document.getElementById('pity-counter-hud').classList.remove('hidden');
+      document.getElementById('max-pity-counter').innerText = state.pityLimit;
+    }
+    // Set default initial language
+    changeLanguage(state.currentLang);
+    setupInputPersistenceListeners();
+  });
+  </script>
+</body>
+</html>
